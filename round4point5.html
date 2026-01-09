@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Love or Lure – Round 4.5</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500&family=Jersey+10&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="cursor.css">
+
+  <style>
+    @font-face {
+      font-family: "Avalancheno!";
+      src: url("Avalancheno!.woff") format("woff");
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      background-image: url("indesbackground.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      font-family: "Titillium Web", sans-serif;
+    }
+
+    /* Logo in the top-left corner */
+    .corner-logo {
+      position: absolute;
+      top: 0px;
+      left: 0px;
+      width: 300px;
+      image-rendering: pixelated;
+    }
+
+    /* Game wrapper (same dimensions as intro) */
+    .game-wrapper {
+      width: 1000px;
+      height: 600px;
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+
+      box-shadow: 0 8px 20px rgba(177, 160, 200, 0.35);
+      z-index: 100;
+    }
+
+    /* Background-only desaturation layer */
+    .game-wrapper::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+
+      background-image: url("resizedindesbg.png");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+
+      filter: saturate(0.4) contrast(1.05);
+
+      z-index: 0;
+    }
+
+    /* Ensure UI elements sit above the background layer */
+    .game-wrapper > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* --- Lesson dim overlay (greys out everything except host UI) --- */
+    .lesson-dim {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 200; /* below host (300), above normal UI */
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease-out;
+    }
+
+    .lesson-dim.is-visible {
+      opacity: 1;
+    }
+
+
+    .host-image {
+      position: absolute;
+      bottom: 3px;
+      right: 5px;
+      width: 200px;
+      image-rendering: pixelated;
+      z-index: 300;
+
+      /* hidden until triggered */
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+      transition: opacity 220ms ease-out, transform 220ms ease-out;
+    }
+
+    .host-image.is-visible {
+      opacity: 1;
+      transform: translateY(0px) scale(1);
+    }
+
+    .host-speech {
+      position: absolute;
+      bottom: 40px;
+      right: 235px;
+      width: 520px;
+      min-height: 75px;
+      padding: 14px 16px;
+
+      background: #ffffff;
+      border: 4px solid #7a1f1f;
+      box-shadow: 3px 3px 0 #7a1f1f;
+
+      font-family: "Jersey 10", sans-serif;
+      font-size: 24px;
+      line-height: 1.15;
+      color: #7a1f1f;
+
+      image-rendering: pixelated;
+      pointer-events: none;
+      z-index: 300;
+
+      transition: opacity 320ms ease-out;
+      opacity: 0;
+    }
+
+    .host-speech.is-visible {
+      opacity: 1;
+      transform: translateX(0px) translateY(0px) scale(1);
+    }
+
+    .host-speech.pop-in {
+      animation: hostSpeechPopFromHost 260ms ease-out forwards;
+    }
+
+    @keyframes hostSpeechPopFromHost {
+      0% {
+        opacity: 0;
+        transform: translateX(40px) translateY(60px) scale(0.9);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0px) translateY(0px) scale(1);
+      }
+    }
+
+    .host-speech p {
+      margin: 0;
+      padding: 0;
+    }
+
+    .speech-tail {
+      position: absolute;
+      right: -10px;
+      bottom: 18px;
+      width: 18px;
+      height: 18px;
+      background: #ffffff;
+      border-right: 4px solid #7a1f1f;
+      border-bottom: 4px solid #7a1f1f;
+      transform: rotate(-45deg);
+    }
+
+    /* Round instruction message box */
+    .round-message {
+      position: absolute;
+      position: relative;
+      top: 120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 120px);
+      max-width: 820px;
+      min-height: 86px;
+
+      padding: 14px 16px;
+      background: #ffe0f0;
+
+      background: #ffe1e1;
+      border: 4px solid #d64545;
+      outline: 3px solid #ffe1e1;
+      box-shadow:
+        0 0 0 4px #ffffff inset,
+        0 6px 0 #d64545;
+
+      border-radius: 0px;
+      image-rendering: pixelated;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+
+      z-index: 5;
+    }
+
+    .round-message p {
+      font-family: "Jersey 10", sans-serif;
+      font-size: 26px;
+      line-height: 1.15;
+      color: #9f2745;
+      text-shadow: 2px 2px 0 #ffd0e6;
+      letter-spacing: 0.02em;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Typewriter caret (same as Round 4) */
+    .typewriter-caret::after {
+      content: "|";
+      display: inline-block;
+      margin-left: 6px;
+      animation: caretBlink 0.85s steps(1) infinite;
+      color: #9f2745;
+    }
+
+    @keyframes caretBlink {
+      50% { opacity: 0; }
+    }
+
+    /* --- Red danger chatbox (left side) --- */
+    .chatbox-red {
+      position: absolute;
+      left: 90px;
+      top: 230px;
+      width: 360px;
+      height: 260px;
+
+      background: #ffe1e1;
+      border: 4px solid #d64545;
+      outline: 3px solid #ffe1e1;
+      box-shadow:
+        0 0 0 4px #ffffff inset,
+        0 6px 0 #9f2a2a;
+
+      border-radius: 0px;
+      image-rendering: pixelated;
+      overflow: hidden;
+      z-index: 4;
+    }
+
+    /* dark red accent bar */
+    .chatbox-red::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 14px;
+      height: 100%;
+      background: #7a1f1f;
+    }
+
+    .chatbox-red-inner {
+      height: 100%;
+      padding-left: 14px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chatbox-red-header {
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+
+      background: #ffd0d0;
+      border-bottom: 3px solid #d64545;
+      box-shadow: 0 0 0 3px #ffffff inset;
+    }
+
+    .chatbox-red-title {
+      font-family: "Pixelify Sans", sans-serif;
+      font-size: 16px;
+      letter-spacing: 0.06em;
+      color: #7a1f1f;
+      text-transform: uppercase;
+    }
+
+    .chatbox-red-messages {
+      flex: 1;
+      padding: 10px;
+      background: #fff2f2;
+      position: relative;
+    }
+
+    .chatbox-red-messages::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(214, 69, 69, 0) 0px,
+        rgba(214, 69, 69, 0) 18px,
+        rgba(214, 69, 69, 0.25) 19px,
+        rgba(214, 69, 69, 0.25) 20px
+      );
+      pointer-events: none;
+    }
+
+    .chatbox-red-msg {
+      position: relative;
+      z-index: 1;
+      padding: 8px 10px;
+      background: #ffffff;
+      border: 2px solid #d64545;
+      box-shadow: 0 0 0 2px #ffffff inset;
+
+      font-family: "Jersey 10", sans-serif;
+      font-size: 22px;
+      color: #2a0000;
+      line-height: 1.05;
+      margin-bottom: 10px;
+
+      opacity: 0;
+      transform: translateY(6px) scale(0.98);
+    }
+
+    .chatbox-red-msg.show {
+      animation: redMsgPop 0.35s ease-out forwards;
+    }
+
+    @keyframes redMsgPop {
+      0% { opacity: 0; transform: translateY(8px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Dark red private-chat overlay (slow pulse) */
+    .private-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(120, 0, 0, 0.45);
+      pointer-events: none;
+      z-index: 2;
+      animation: privatePulse 1.0s linear infinite;
+    }
+
+    @keyframes privatePulse {
+      0%   { background: rgba(120, 0, 0, 0.38); }
+      50%  { background: rgba(120, 0, 0, 0.52); }
+      100% { background: rgba(120, 0, 0, 0.38); }
+    }
+
+    /* --- Rapid-fire danger popups (pixel alert style) --- */
+    .popup-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
+      transition: opacity 0.2s ease;
+    }
+
+    .danger-popup {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%) scale(0.98);
+      width: 520px;
+      max-width: calc(100vw - 40px);
+
+      background: #ffe1e1;
+      border: 4px solid #d64545;
+      outline: 3px solid #7a1f1f;
+      box-shadow:
+        0 0 0 4px #ffffff inset,
+        0 10px 0 rgba(80, 0, 0, 0.45);
+
+      image-rendering: pixelated;
+      border-radius: 0px;
+      opacity: 0;
+    }
+
+    .danger-popup.show {
+      animation: popupIn 0.18s ease-out forwards;
+    }
+
+    .danger-popup.shake {
+      animation: popupShake 0.25s linear 1;
+    }
+
+    @keyframes popupIn {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.92); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+
+    @keyframes popupShake {
+      0% { transform: translate(-50%, -50%) translateX(0) scale(1); }
+      20% { transform: translate(-50%, -50%) translateX(-6px) scale(1); }
+      40% { transform: translate(-50%, -50%) translateX(6px) scale(1); }
+      60% { transform: translate(-50%, -50%) translateX(-4px) scale(1); }
+      80% { transform: translate(-50%, -50%) translateX(4px) scale(1); }
+      100% { transform: translate(-50%, -50%) translateX(0) scale(1); }
+    }
+
+    .danger-popup .bar {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+
+      background: #ffd0d0;
+      border-bottom: 3px solid #d64545;
+      box-shadow: 0 0 0 3px #ffffff inset;
+    }
+
+    .danger-popup .title {
+      font-family: "Pixelify Sans", sans-serif;
+      font-size: 18px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #7a1f1f;
+    }
+
+    .danger-popup .controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    .danger-popup .ctrl {
+      width: 18px;
+      height: 18px;
+      border: 2px solid #7a1f1f;
+      background: #ffe1e1;
+      box-shadow: 0 0 0 2px #ffffff inset;
+    }
+
+    .danger-popup .body {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 12px;
+      padding: 14px;
+      align-items: start;
+      background: #fff2f2;
+    }
+
+    .danger-popup .icon {
+      width: 44px;
+      height: 44px;
+      background: radial-gradient(circle at 30% 30%, #ffb3b3 0%, #ff6b6b 40%, #b8162b 100%);
+      border: 3px solid #7a1f1f;
+      box-shadow:
+        0 0 0 3px #ffffff inset,
+        0 0 14px rgba(255, 40, 40, 0.45);
+    }
+
+    .danger-popup .msg {
+      font-family: "Jersey 10", sans-serif;
+      font-size: 24px;
+      line-height: 1.12;
+      color: #2a0000;
+    }
+
+    .danger-popup .actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      padding: 0 14px 14px;
+      background: #fff2f2;
+    }
+
+    .danger-popup .btn {
+      padding: 8px 12px;
+      background: #ffd0d0;
+      border: 3px solid #d64545;
+      outline: 2px solid #fff2f2;
+      box-shadow:
+        0 0 0 3px #ffffff inset,
+        0 4px 0 #9f2a2a;
+
+      font-family: "Pixelify Sans", sans-serif;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #7a1f1f;
+      border-radius: 0px;
+    }
+
+    .danger-popup .btn.secondary {
+      background: #ffe1e1;
+    }
+
+    /* By default, popup buttons are not clickable */
+    .danger-popup .btn { pointer-events: none; }
+
+    /* Only the final consent popup allows clicks */
+    .danger-popup.final .btn {
+      pointer-events: auto;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 90ms ease-out, box-shadow 90ms ease-out, filter 120ms ease-out;
+      will-change: transform;
+    }
+
+    .danger-popup.final .btn:hover {
+      filter: brightness(1.03);
+    }
+
+    .danger-popup.final .btn:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 0 0 3px #ffffff inset,
+        0 1px 0 #9f2a2a;
+      filter: brightness(0.98);
+    }
+
+    .danger-popup.final .btn.is-pressed {
+      transform: translateY(3px);
+      box-shadow:
+        0 0 0 3px #ffffff inset,
+        0 1px 0 #9f2a2a;
+      filter: brightness(0.98);
+    }
+    /* --- Side notifications (only for the "Sure!" path) --- */
+    .side-notifications{
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 320px;
+      z-index: 200;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      background: #ffe1e1;
+      border: 3px solid #d64545;
+      outline: 2px solid #fff2f2;
+      box-shadow:
+        0 0 0 3px #ffffff inset,
+        0 6px 0 #9f2a2a;
+      padding: 10px 10px;
+      image-rendering: pixelated;
+      opacity: 0;
+      transform: translateX(10px) scale(0.98);
+      font-family: "Pixelify Sans", sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #7a1f1f;
+    }
+
+    .toast.show {
+      animation: toastIn 0.18s ease-out forwards;
+    }
+
+    @keyframes toastIn {
+      0% { opacity: 0; transform: translateX(14px) scale(0.97); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    .toast .small {
+      display: block;
+      margin-top: 4px;
+      font-family: "Jersey 10", sans-serif;
+      font-size: 20px;
+      letter-spacing: 0.01em;
+      text-transform: none;
+      color: #2a0000;
+      line-height: 1.05;
+    }
+
+    /* --- Subtle glitch effect on the game wrapper --- */
+    .game-wrapper.is-glitching {
+      animation: subtleGlitch 0.16s steps(2) infinite;
+      filter: contrast(1.12) saturate(1.05);
+    }
+
+    @keyframes subtleGlitch {
+      0%   { transform: translateX(0) translateY(0); }
+      25%  { transform: translateX(1px) translateY(-1px); }
+      50%  { transform: translateX(-1px) translateY(1px); }
+      75%  { transform: translateX(1px) translateY(1px); }
+      100% { transform: translateX(0) translateY(0); }
+    }
+ </style>
+</head>
+
+<body>
+
+  <!-- Logo at top-left of background -->
+  <img src="logo4.png" class="corner-logo" alt="Love or Lure Logo">
+  <!-- Round 4.5 warning BGM + SFX -->
+  <audio id="bgmWarning" preload="auto" loop>
+    <source src="warning-alarm.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxPing" preload="auto">
+    <source src="message-ping.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxPopup" preload="auto">
+    <source src="warning-pop-up-sound.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxButton" preload="auto">
+    <source src="button-click.mp3" type="audio/mpeg">
+  </audio>
+    <audio id="sfxKeyboard" preload="auto">
+    <source src="keyboard.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Dark red overlay to indicate private chat -->
+  <div class="private-overlay" aria-hidden="true"></div>
+  <div class="popup-layer" id="popupLayer" aria-hidden="true"></div>
+  <!-- Side notifications (Sure! path) -->
+  <div class="side-notifications" id="sideNotifs" aria-hidden="true"></div>
+
+  <!-- Main game area -->
+  <div class="game-wrapper">
+    <!-- Dim overlay for the lesson moment (shown under the host) -->
+    <div class="lesson-dim" id="lessonDim" aria-hidden="true"></div>
+    <div class="round-message" role="note" aria-label="Round 4 instructions">
+      <p id="roundMessageText">
+        You’ve moved the chat to a private platform. Hope you know what you’re doing...
+      </p>
+    </div>
+
+    <!-- Red warning chatbox (left side) -->
+    <div class="chatbox-red" aria-label="Warning chat">
+      <div class="chatbox-red-inner">
+        <div class="chatbox-red-header">
+          <div class="chatbox-red-title">Private Chat with Alex.exe</div>
+        </div>
+        <div class="chatbox-red-messages">
+          <div class="chatbox-red-msg">
+            Hey.
+          </div>
+          <div class="chatbox-red-msg">
+            My dog ate my credit card. I need money please.
+          </div>
+        </div>
+      </div>
+    </div>
+
+   
+
+     <!-- Host warning (appears after decision choices finish animating) -->
+    <img src="nervoushost.png" class="host-image" id="hostImage" alt="Nervous Host">
+
+    <div class="host-speech" id="hostSpeech" aria-label="Host speech">
+      <p>Ah goodness! Even I'M getting nervous!</p>
+      <span class="speech-tail" aria-hidden="true"></span>
+    </div>
+
+  <script>
+    // --- Round 4.5 BGM + SFX ---
+    const bgmWarning = document.getElementById('bgmWarning');
+    const sfxPing = document.getElementById('sfxPing');
+    const sfxPopup = document.getElementById('sfxPopup');
+    const sfxButton = document.getElementById('sfxButton');
+      const sfxKeyboard = document.getElementById('sfxKeyboard');
+
+    if (bgmWarning) bgmWarning.volume = 0.18;
+    if (sfxPing) sfxPing.volume = 0.6;
+    if (sfxPopup) sfxPopup.volume = 0.65;
+    if (sfxButton) sfxButton.volume = 0.7;
+      if (sfxKeyboard) sfxKeyboard.volume = 0.35;
+
+    // Encourage early fetch/decode
+    if (bgmWarning) bgmWarning.load();
+    if (sfxPing) sfxPing.load();
+    if (sfxPopup) sfxPopup.load();
+    if (sfxButton) sfxButton.load();
+      if (sfxKeyboard) sfxKeyboard.load();
+
+    function playSfx(el) {
+      if (!el) return;
+      try {
+        const clone = el.cloneNode(true);
+        clone.volume = el.volume;
+        try { clone.currentTime = 0; } catch (e) {}
+        const p = clone.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+        clone.addEventListener('ended', () => {
+          try { clone.remove(); } catch (e) {}
+        });
+      } catch (e) {}
+    }
+
+  function startKeyboardSfx() {
+    if (!sfxKeyboard) return;
+    try {
+      sfxKeyboard.pause();
+      sfxKeyboard.currentTime = 0;
+      const p = sfxKeyboard.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (e) {}
+  }
+
+  function stopKeyboardSfx() {
+    if (!sfxKeyboard) return;
+    try {
+      sfxKeyboard.pause();
+      sfxKeyboard.currentTime = 0;
+    } catch (e) {}
+  }
+
+    // Try to start warning BGM. If autoplay is blocked, start it on first user gesture.
+    function tryPlayWarningBgm() {
+      if (!bgmWarning) return;
+      const p = bgmWarning.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          // Autoplay blocked: wait for a user gesture
+        });
+      }
+    }
+
+    // Attempt immediately (may succeed if audio was previously unlocked)
+    tryPlayWarningBgm();
+
+    // Guarantee playback by unlocking on the first user gesture
+    window.addEventListener('pointerdown', () => {
+      tryPlayWarningBgm();
+    }, { once: true });
+
+    // Fallback: if the tab becomes visible again, try once more
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) tryPlayWarningBgm();
+    });
+    // Typewriter animation for Round 4.5 message (same behavior as Round 4)
+    const msgEl = document.getElementById('roundMessageText');
+
+    if (msgEl) {
+      const fullText = msgEl.textContent.replace(/\s+/g, ' ').trim();
+      msgEl.textContent = '';
+      msgEl.classList.add('typewriter-caret');
+          startKeyboardSfx();
+
+      let idx = 0;
+      const speed = 28;
+
+      (function typeNext() {
+        if (idx < fullText.length) {
+          msgEl.textContent += fullText.charAt(idx);
+          idx += 1;
+          setTimeout(typeNext, speed);
+        } else {
+                  // typing finished: stop keyboard SFX immediately
+        stopKeyboardSfx();
+
+          setTimeout(() => {
+            msgEl.classList.remove('typewriter-caret');
+            showRedChatMessages();
+          }, 600);
+        }
+      })();
+    }
+
+    function showRedChatMessages() {
+      const redMsgs = Array.from(document.querySelectorAll('.chatbox-red-msg'));
+      redMsgs.forEach(m => m.classList.remove('show'));
+
+      redMsgs.forEach((m, i) => {
+        setTimeout(() => {
+          m.classList.add('show');
+          playSfx(sfxPing);
+        }, i * 520);
+      });
+
+      // After the final chat message appears, launch rapid-fire warnings
+      const total = (redMsgs.length - 1) * 520 + 520;
+      setTimeout(() => {
+        showDangerPopups([
+          'Passport details required for app',
+          'Credit card details required for app',
+          'Contacts access required for app'
+        ]);
+      }, total);
+    }
+
+    function buildDangerPopup(text) {
+      const el = document.createElement('div');
+      el.className = 'danger-popup';
+      el.innerHTML = `
+        <div class="bar">
+          <div class="title">ALERT</div>
+          <div class="controls" aria-hidden="true">
+            <div class="ctrl"></div>
+            <div class="ctrl"></div>
+            <div class="ctrl"></div>
+          </div>
+        </div>
+        <div class="body">
+          <div class="icon" aria-hidden="true"></div>
+          <div class="msg">${escapeHtml(text)}</div>
+        </div>
+        <div class="actions" aria-hidden="true">
+          <div class="btn secondary">DENY</div>
+          <div class="btn">ALLOW</div>
+        </div>
+      `;
+      return el;
+    }
+
+    function buildConsentPopup() {
+      const el = document.createElement('div');
+      el.className = 'danger-popup final';
+      el.innerHTML = `
+        <div class="bar">
+          <div class="title">ALERT</div>
+          <div class="controls" aria-hidden="true">
+            <div class="ctrl"></div>
+            <div class="ctrl"></div>
+            <div class="ctrl"></div>
+          </div>
+        </div>
+        <div class="body">
+          <div class="icon" aria-hidden="true"></div>
+          <div class="msg">Do you agree to give all these information?</div>
+        </div>
+        <div class="actions">
+          <div class="btn secondary" data-consent="no">No Way!</div>
+          <div class="btn" data-consent="yes">Sure!</div>
+        </div>
+      `;
+      return el;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function showHostAfterWarnings() {
+      const hostImg = document.getElementById('hostImage');
+      const hostSpeech = document.getElementById('hostSpeech');
+
+      if (hostImg) hostImg.classList.add('is-visible');
+      if (hostSpeech) {
+        hostSpeech.classList.add('is-visible');
+        hostSpeech.classList.add('pop-in');
+      }
+    }
+
+    function setHostImage(src, altText) {
+      const hostImg = document.getElementById('hostImage');
+      if (!hostImg) return;
+      hostImg.src = src;
+      if (altText) hostImg.alt = altText;
+      hostImg.classList.add('is-visible');
+    }
+
+    function setHostSpeech(text) {
+      const hostSpeech = document.getElementById('hostSpeech');
+      if (!hostSpeech) return;
+      const p = hostSpeech.querySelector('p');
+      if (p) p.textContent = text;
+
+      hostSpeech.classList.add('is-visible');
+      // retrigger pop animation
+      hostSpeech.classList.remove('pop-in');
+      // force reflow
+      void hostSpeech.offsetWidth;
+      hostSpeech.classList.add('pop-in');
+    }
+
+    function setGlitch(on) {
+      const wrap = document.querySelector('.game-wrapper');
+      if (!wrap) return;
+      if (on) wrap.classList.add('is-glitching');
+      else wrap.classList.remove('is-glitching');
+    }
+
+    function setLessonDim(on) {
+      const dim = document.getElementById('lessonDim');
+      if (!dim) return;
+      if (on) dim.classList.add('is-visible');
+      else dim.classList.remove('is-visible');
+    }
+
+    function setOverlayPriority(mode) {
+      const layer = document.getElementById('popupLayer');
+      const toasts = document.getElementById('sideNotifs');
+      const wrap = document.querySelector('.game-wrapper');     
+      if (!layer || !toasts) return;
+
+      // Default: popups/toasts above the game UI
+      if (mode === 'popups') {
+        layer.style.zIndex = '200';
+        toasts.style.zIndex = '200';
+        if (wrap) wrap.style.zIndex = '100';        
+        return;
+      }
+
+      // Lesson moment: host UI should be the focus (above popups/toasts)
+      if (mode === 'host') {
+        layer.style.zIndex = '150';
+        toasts.style.zIndex = '150';
+        if (wrap) wrap.style.zIndex = '250';
+      }
+    }
+
+
+    function showSideToasts(lines) {
+      const hostWrap = document.querySelector('.game-wrapper');
+      const box = document.getElementById('sideNotifs');
+      if (!hostWrap || !box) return;
+
+      box.innerHTML = '';
+
+      lines.forEach((t, i) => {
+        setTimeout(() => {
+          const toast = document.createElement('div');
+          toast.className = 'toast';
+          toast.innerHTML = `SYNC UPDATE<span class="small">${escapeHtml(t)}</span>`;
+          box.appendChild(toast);
+
+          // pop + sfx
+          requestAnimationFrame(() => toast.classList.add('show'));
+          playSfx(sfxPopup);
+        }, i * 520);
+      });
+    }
+
+    function showDangerPopups(messages) {
+      const layer = document.getElementById('popupLayer');
+      if (!layer) return;
+
+      // Clear previous popups if any
+      layer.innerHTML = '';
+      // Keep normal popups non-interactive; enable interaction only for final consent
+      layer.style.pointerEvents = 'none';
+      setOverlayPriority('popups');
+
+      const popupInterval = 2000; // 2s between popups so the player can read
+
+      // Show host reaction right after the last warning popup appears
+      const lastWarningDelay = ((messages.length - 1) * popupInterval) + 220;
+      setTimeout(() => {
+        showHostAfterWarnings();
+      }, lastWarningDelay);
+
+      messages.forEach((msg, i) => {
+        setTimeout(() => {
+          const popup = buildDangerPopup(msg);
+          layer.appendChild(popup);
+          playSfx(sfxPopup);
+
+          // Randomize position slightly for “rapid fire” feel
+          const jitterX = (Math.random() * 60 - 30);
+          const jitterY = (Math.random() * 40 - 20);
+          const stackX = (i * 14);
+          const stackY = (i * 18);
+          popup.style.left = `calc(50% + ${jitterX + stackX}px)`;
+          popup.style.top = `calc(52% + ${jitterY + stackY}px)`;
+
+          // Animate in + shake
+          requestAnimationFrame(() => {
+            popup.classList.add('show');
+            popup.classList.add('shake');
+            setTimeout(() => popup.classList.remove('shake'), 260);
+          });
+
+          // Popups stay on screen (no auto-remove)
+        }, i * popupInterval);
+      });
+
+      // Show final consent popup after the last warning (wait 2s after the final one)
+      const finalDelay = (messages.length * popupInterval) + 320;
+      setTimeout(() => {
+        const consent = buildConsentPopup();
+        layer.appendChild(consent);
+        playSfx(sfxPopup);
+
+        // Center it above the stacked warnings
+        consent.style.left = '50%';
+        consent.style.top = '52%';
+
+        requestAnimationFrame(() => {
+          consent.classList.add('show');
+          consent.classList.add('shake');
+          setTimeout(() => consent.classList.remove('shake'), 260);
+        });
+
+        // Allow clicks now (only final popup buttons receive pointer events)
+        layer.style.pointerEvents = 'auto';
+
+        const noBtn = consent.querySelector('[data-consent="no"]');
+        const yesBtn = consent.querySelector('[data-consent="yes"]');
+
+        if (noBtn) {
+          const press = () => {
+            noBtn.classList.add('is-pressed');
+            setTimeout(() => noBtn.classList.remove('is-pressed'), 110);
+          };
+
+          noBtn.addEventListener('mousedown', press);
+          noBtn.addEventListener('touchstart', press, { passive: true });
+
+          noBtn.addEventListener('click', () => {
+            playSfx(sfxButton);
+            console.log('Consent: no');
+            setHostImage('shockedhost.png', 'Shocked Host');
+            setHostSpeech('YES! NEVER GIVE SUCH PERSONAL INFORMATION TO STRANGERS');
+            setOverlayPriority('host');
+            setLessonDim(true);
+            setTimeout(() => {
+              setLessonDim(false);
+              window.location.href = 'round5.html';
+            }, 3000);
+          });
+        }
+
+        if (yesBtn) {
+          const pressYes = () => {
+            yesBtn.classList.add('is-pressed');
+            setTimeout(() => yesBtn.classList.remove('is-pressed'), 110);
+          };
+
+          yesBtn.addEventListener('mousedown', pressYes);
+          yesBtn.addEventListener('touchstart', pressYes, { passive: true });
+
+          yesBtn.addEventListener('click', () => {
+            playSfx(sfxButton);
+            console.log('Consent: yes');
+
+            // Immediate facepalm reaction
+            setHostImage('facepalmhost.png', 'Facepalm Host');
+            setHostSpeech("Fanstastic! Now you've given your entire life story to a stranger...");
+
+            // Start subtle glitch + side notifications
+            setGlitch(true);
+            showSideToasts([
+              'Uploading contacts…',
+              'Syncing photos…',
+              'Saving card details…',
+              'Location access: ON'
+            ]);
+
+            // After 4 seconds, show lesson learnt warning (and stop glitch)
+            setTimeout(() => {
+              setGlitch(false);
+              setOverlayPriority('host');
+              setLessonDim(true);
+              setHostImage('warninghost.png', 'Warning Host');
+              setHostSpeech("Alright, lesson learnt! NEVER give your personal information to strangers however...CONVINCING they may be. Let's pretend that never happened!");
+
+              // Then redirect to Round 5 after another 4 seconds
+              setTimeout(() => {
+                setLessonDim(false);
+                window.location.href = 'round5.html';
+              }, 5000);
+            }, 5000);
+          });
+        }
+      }, finalDelay);
+    }
+  </script>
+  </div>
+</body>
+</html>

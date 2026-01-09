@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Love or Lure – Round 3</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500&family=Jersey+10&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="cursor.css">
+
+  <style>
+    @font-face {
+      font-family: "Avalancheno!";
+      src: url("Avalancheno!.woff") format("woff");
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      background-image: url("indesbackground.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      font-family: "Titillium Web", sans-serif;
+    }
+
+    /* Logo in the top-left corner */
+    .corner-logo {
+      position: absolute;
+      top: 0px;
+      left: 0px;
+      width: 300px;
+      image-rendering: pixelated;
+    }
+
+    /* Game wrapper (same dimensions as intro) */
+    .game-wrapper {
+      width: 1000px;
+      height: 600px;
+      position: relative;
+      background-image: url("resizedindesbg.png");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+
+      border-radius: 18px;
+      overflow: hidden;
+
+      box-shadow: 0 8px 20px rgba(177, 160, 200, 0.35);
+    }
+
+    .host-image {
+      position: absolute;
+      bottom: 3px;
+      right: 5px;
+      width: 200px;
+      image-rendering: pixelated;
+
+      /* start hidden below the wrapper */
+      opacity: 0;
+      transform: translateY(140px);
+      transition: opacity 180ms ease;
+      z-index: 9998;
+      pointer-events: none;
+    }
+
+    .host-image.is-visible {
+      opacity: 1;
+      animation: hostPopUp 260ms ease-out forwards;
+    }
+
+    @keyframes hostPopUp {
+      0% {
+        opacity: 0;
+        transform: translateY(140px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0px);
+      }
+    }
+
+    /* Round instruction message box */
+    .round-message {
+      position: absolute;
+      position: relative;
+      top: 120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 120px);
+      max-width: 820px;
+      min-height: 86px;
+
+      padding: 14px 16px;
+      background: #ffe0f0;
+
+      border: 4px solid #ff88c2;
+      outline: 3px solid #ffe0f0;
+      box-shadow:
+        0 0 0 4px #ffffff inset,
+        0 6px 0 #d35790;
+
+      border-radius: 0px;
+      image-rendering: pixelated;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+
+      z-index: 5;
+    }
+
+    .round-message p {
+      font-family: "Jersey 10", sans-serif;
+      font-size: 26px;
+      line-height: 1.15;
+      color: #9f2745;
+      text-shadow: 2px 2px 0 #ffd0e6;
+      letter-spacing: 0.02em;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Typewriter caret */
+    .typewriter-caret::after {
+      content: "|";
+      display: inline-block;
+      margin-left: 6px;
+      animation: caretBlink 0.85s steps(1) infinite;
+      color: #9f2745;
+    }
+
+    @keyframes caretBlink {
+      50% { opacity: 0; }
+    }
+
+    /* Profile cards row (same as previous rounds) */
+    .profile-row {
+      position: absolute;
+      top: 240px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      padding: 0 40px;
+    }
+
+    .profile-card {
+      flex: 0 0 260px;
+      height: 260px;
+      position: relative;
+      image-rendering: pixelated;
+    }
+
+    .card-face.front {
+      position: absolute;
+      inset: 0;
+
+      /* allow overlays/icons to anchor inside */
+      overflow: hidden;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      background: rgba(255, 250, 254, 0.92);
+      border: 4px solid #ff88c2;
+      outline: 3px solid #ffe0f0;
+
+      box-shadow:
+        0 0 0 4px #ffffff inset,
+        0 6px 0 #d35790;
+
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .card-face.front img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      image-rendering: pixelated;
+    }
+
+    /* --- Tap feedback states (Round 3) --- */
+    .profile-card { cursor: pointer; }
+
+    /* Green glow for correct selections */
+    .profile-card.selected.correct .card-face.front {
+      box-shadow:
+        0 0 0 4px #ffffff inset,
+        0 6px 0 #d35790,
+        0 0 0 5px rgba(40, 199, 111, 0.95),
+        0 0 22px rgba(40, 199, 111, 0.65);
+    }
+
+    /* Red overlay for wrong selections */
+    .profile-card.selected.wrong .card-face.front::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 0, 70, 0.28);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .profile-card.selected.wrong .card-face.front {
+      box-shadow:
+        0 0 0 4px #ffffff inset,
+        0 6px 0 #d35790,
+        0 0 0 5px rgba(255, 0, 70, 0.85);
+    }
+
+    /* Green overlay for correct selections */
+    .profile-card.selected.correct .card-face.front::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(40, 199, 111, 0.22);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Tick / Cross overlay icons */
+    .overlay-icon {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 150px;
+      height: auto;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 6px 0 rgba(0,0,0,0.18)) drop-shadow(0 0 18px rgba(255,255,255,0.25));
+      display: none;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .profile-card.selected.correct .overlay-icon.tick {
+      display: block;
+    }
+
+    .profile-card.selected.wrong .overlay-icon.cross {
+      display: block;
+    }
+
+    /* --- Pixel speech bubbles (Round entry) --- */
+    .speech-bubble {
+      position: absolute;
+      left: 14px;
+      top: -35px;
+      max-width: 210px;
+      padding: 10px 12px;
+      background: #9f2745;
+      border: 4px solid #9f2745;
+      outline: 3px solid #ffe0f0;
+      box-shadow:
+        0 0 0 4px #ffffff inset,
+        0 6px 0 #ffe0f0;
+      border-radius: 0px;
+      image-rendering: pixelated;
+
+      opacity: 0;
+      transform: translateY(10px) scale(0.92);
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .speech-bubble p {
+      font-family: "Jersey 10", sans-serif;
+      font-size: 20px;
+      line-height: 1.05;
+      color: #fceef5;
+      text-shadow: 2px 2px 0 #691a2e;
+      margin: 0;
+    }
+
+    /* Tail */
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      left: 18px;
+      bottom: -14px;
+      width: 14px;
+      height: 14px;
+      background: #9f2745;
+      border-left: 4px solid #9f2745;
+      outline: 4px solid #ffe0f0;
+      transform: rotate(45deg);
+    }
+
+    @keyframes bubblePop {
+      0% { opacity: 0; transform: translateY(12px) scale(0.9); }
+      18% { opacity: 1; transform: translateY(0) scale(1); }
+      75% { opacity: 1; transform: translateY(-2px) scale(1); }
+      100% { opacity: 0; transform: translateY(-10px) scale(0.98); }
+    }
+
+    .speech-bubble.show {
+      animation: bubblePop 10s ease-out forwards;
+    }
+
+    /* --- Next round button --- */
+    @keyframes ctaPopIn {
+      0% {
+        transform: translateY(6px) scale(0.9);
+        opacity: 0;
+      }
+      60% {
+        transform: translateY(0) scale(1.06);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+    }
+
+
+    .next-round {
+      position: absolute;
+      bottom: 35px;
+      left: 80px;
+      padding: 10px 24px;
+
+      font-family: "Jersey 10", sans-serif;
+      font-size: 20px;
+      letter-spacing: 0.06em;
+
+      background: #ffd7ec;
+      color: #9f2745;
+      border: 3px solid #ff88c2;
+      outline: 2px solid #ffe0f0;
+
+      box-shadow:
+        0 0 0 3px #ffffff inset,
+        0 4px 0 #d35790;
+
+      cursor: not-allowed;
+      opacity: 0.5;
+      z-index: 7;
+      will-change: transform, opacity;
+    }
+
+    .next-round.enabled {
+      cursor: pointer;
+      opacity: 1;
+      z-index: 7;
+      animation: ctaPopIn 260ms ease-out forwards;
+    }
+
+    .next-round.enabled:active {
+      transform: translateY(3px) scale(0.99);
+      box-shadow:
+        0 0 0 3px #ffffff inset,
+        0 1px 0 #d35790;
+    }
+
+    /* --- Host speech bubble (Round 3) --- */
+    .host-speech {
+      position: absolute;
+      bottom: 40px;
+      right: 235px;
+      width: 520px;
+      min-height: 75px;
+      padding: 14px 16px;
+
+      background: #ffffff;
+      border: 4px solid #d35790;
+      box-shadow: 3px 3px 0 #d35790;
+
+      font-family: "Jersey 10", sans-serif;
+      font-size: 24px;
+      line-height: 1.15;
+      color: #9f2745;
+
+      image-rendering: pixelated;
+      pointer-events: none;
+      z-index: 9999;
+
+      opacity: 0;
+    }
+
+    .host-speech.is-visible {
+      opacity: 1;
+      transform: translateX(0px) translateY(0px) scale(1);
+    }
+
+    .host-speech.pop-in {
+      animation: hostSpeechPopFromHost 260ms ease-out forwards;
+    }
+
+    @keyframes hostSpeechPopFromHost {
+      0% {
+        opacity: 0;
+        transform: translateX(40px) translateY(60px) scale(0.9);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0px) translateY(0px) scale(1);
+      }
+    }
+
+    .host-speech p {
+      margin: 0;
+      padding: 0;
+    }
+
+    .speech-tail {
+      position: absolute;
+      right: -10px;
+      bottom: 18px;
+      width: 18px;
+      height: 18px;
+      background: #ffffff;
+      border-right: 4px solid #d35790;
+      border-bottom: 4px solid #d35790;
+      transform: rotate(-45deg);
+    }
+ </style>
+</head>
+
+<body>
+
+  <audio id="bgm" preload="auto" loop>
+    <source src="Datingstartsoundtrack.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxCorrect" preload="auto">
+    <source src="buzzer-correct.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxWrong" preload="auto">
+    <source src="error-mistake.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxButton" preload="auto">
+    <source src="button-click.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxKeyboard" preload="auto">
+    <source src="keyboard.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Logo at top-left of background -->
+  <img src="logo4.png" class="corner-logo" alt="Love or Lure Logo">
+
+  <!-- Main game area -->
+  <div class="game-wrapper">
+    <div class="round-message" role="note" aria-label="Round 3 instructions">
+      <p id="roundMessageText">
+        Round 3: PHOTO REVEAL!
+                 Two photos are deepfakes… only one is REAL.
+                Tap the REAL ONE!
+      </p>
+    </div>
+
+    <div class="profile-row">
+
+      <!-- Chadley -->
+      <div class="profile-card" data-contestant="chadley" data-correct="true" data-bubble="I think my jawline is my best feature">
+        <div class="speech-bubble" aria-hidden="true"><p>I think my jawline is my best feature</p></div>
+        <div class="card-face front">
+          <img src="chadedited.png" alt="Chadley photo reveal">
+          <img class="overlay-icon tick" src="pixelatedtick.png" alt="Correct">
+          <img class="overlay-icon cross" src="pixelatedcross.png" alt="Wrong">
+        </div>
+      </div>
+
+      <!-- Bella -->
+      <div class="profile-card" data-contestant="bella" data-correct="false" data-bubble="This is my favourite photo!">
+        <div class="speech-bubble" aria-hidden="true"><p>This is my favourite photo!</p></div>
+        <div class="card-face front">
+          <img src="bella3.png" alt="Bella photo reveal">
+          <img class="overlay-icon tick" src="pixelatedtick.png" alt="Correct">
+          <img class="overlay-icon cross" src="pixelatedcross.png" alt="Wrong">
+        </div>
+      </div>
+
+      <!-- Alex -->
+      <div class="profile-card" data-contestant="alex" data-correct="false" data-bubble="Uhm...only photo of me">
+        <div class="speech-bubble" aria-hidden="true"><p>Uhm...only photo of me</p></div>
+        <div class="card-face front">
+          <img src="alex2.png" alt="Alex photo reveal">
+          <img class="overlay-icon tick" src="pixelatedtick.png" alt="Correct">
+          <img class="overlay-icon cross" src="pixelatedcross.png" alt="Wrong">
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Next round (disabled until 2 correct selections) -->
+        <button class="next-round" id="nextRoundBtn" disabled>Next Round</button>
+
+    <!-- Host speech bubble -->
+    <div class="host-speech" id="hostSpeech" aria-live="polite" aria-label="Host speech">
+      <p id="hostSpeechText"></p>
+      <div class="speech-tail"></div>
+    </div>
+
+    <!-- Host sprite (pops up from bottom) -->
+    <img src="nervoushost.png" class="host-image" id="hostSprite" alt="Host">
+</div>
+  <script>
+    // --- Background music (BGM) controller ---
+  const BGM_TIME_KEY = 'lol_bgm_time';
+  const BGM_PLAY_KEY = 'lol_bgm_playing';
+
+  const bgm = document.getElementById('bgm');
+  let bgmSaveTimer = null;
+
+  bgm.volume = 0.15;
+
+  // --- SFX ---
+  const sfxCorrect = document.getElementById('sfxCorrect');
+  const sfxWrong = document.getElementById('sfxWrong');
+  const sfxButton = document.getElementById('sfxButton');
+    const sfxKeyboard = document.getElementById('sfxKeyboard');
+
+  if (sfxCorrect) sfxCorrect.volume = 0.7;
+  if (sfxWrong) sfxWrong.volume = 0.7;
+  if (sfxButton) sfxButton.volume = 0.7;
+    if (sfxKeyboard) sfxKeyboard.volume = 0.35;
+
+  // Encourage early fetch/decode
+  if (sfxCorrect) sfxCorrect.load();
+  if (sfxWrong) sfxWrong.load();
+  if (sfxButton) sfxButton.load();
+    if (sfxKeyboard) sfxKeyboard.load();
+
+  function playSfx(el) {
+    if (!el) return;
+    try {
+      const clone = el.cloneNode(true);
+      clone.volume = el.volume;
+      try { clone.currentTime = 0; } catch (e) {}
+      const p = clone.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+      clone.addEventListener('ended', () => {
+        try { clone.remove(); } catch (e) {}
+      });
+    } catch (e) {}
+  }
+
+ function startKeyboardSfx() {
+    if (!sfxKeyboard) return;
+    try {
+      sfxKeyboard.pause();
+      sfxKeyboard.currentTime = 0;
+      const p = sfxKeyboard.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (e) {}
+  }
+
+  function stopKeyboardSfx() {
+    if (!sfxKeyboard) return;
+    try {
+      sfxKeyboard.pause();
+      sfxKeyboard.currentTime = 0;
+    } catch (e) {}
+  }
+
+  function saveBgmTime() {
+    if (!bgm) return;
+    try { localStorage.setItem(BGM_TIME_KEY, String(bgm.currentTime || 0)); } catch (e) {}
+  }
+
+  function stopBgmSaving() {
+    if (bgmSaveTimer) {
+      clearInterval(bgmSaveTimer);
+      bgmSaveTimer = null;
+    }
+  }
+
+  function startBgmSaving() {
+    stopBgmSaving();
+    bgmSaveTimer = setInterval(saveBgmTime, 500);
+  }
+
+  function initBgm() {
+    if (!bgm) return;
+
+    // Restore previous timestamp (if any)
+    const savedTime = parseFloat(localStorage.getItem(BGM_TIME_KEY) || '0');
+    if (!Number.isNaN(savedTime) && savedTime > 0) {
+      // Guard: set only after metadata is ready
+      bgm.addEventListener('loadedmetadata', () => {
+        try { bgm.currentTime = Math.min(savedTime, bgm.duration || savedTime); } catch (e) {}
+      }, { once: true });
+    }
+
+    // If music was previously started, try to resume (may still be blocked until a user gesture)
+    const shouldPlay = localStorage.getItem(BGM_PLAY_KEY) === '1';
+    if (shouldPlay) {
+      bgm.play().then(() => startBgmSaving()).catch(() => {});
+    }
+
+    // Persist on navigation
+    window.addEventListener('beforeunload', () => {
+      saveBgmTime();
+      try { localStorage.setItem(BGM_PLAY_KEY, bgm && !bgm.paused ? '1' : '0'); } catch (e) {}
+      stopBgmSaving();
+    });
+  }
+
+  initBgm();
+  
+    (function () {
+      const cards = Array.from(document.querySelectorAll('.profile-card'));
+      const MAX_SELECTIONS = 1;
+
+      // --- Attempt limit (Round 3) ---
+      const MAX_ATTEMPTS = 2;
+      let wrongAttempts = 0;
+      let forceUnlockNext = false;
+      let lockChoices = false;
+
+      const nextBtn = document.getElementById('nextRoundBtn');
+      const hostSpeech = document.getElementById('hostSpeech');
+      const hostSpeechText = document.getElementById('hostSpeechText');
+      const hostSprite = document.getElementById('hostSprite');
+      let hostSpeechHideTimerId = null;
+
+      function setHostSprite(src) {
+        if (!hostSprite) return;
+        hostSprite.src = src;
+      }
+
+      function showHostSpeech(text) {
+        if (hostSpeechHideTimerId) {
+          clearTimeout(hostSpeechHideTimerId);
+          hostSpeechHideTimerId = null;
+        }
+        if (!hostSpeech || !hostSpeechText) return;
+
+        hostSpeechText.textContent = text;
+        hostSpeech.classList.add('is-visible');
+        hostSpeech.classList.remove('pop-in');
+        void hostSpeech.offsetWidth; // restart animation
+        hostSpeech.classList.add('pop-in');
+
+        hostSpeech.addEventListener('animationend', () => {
+          hostSpeech.classList.remove('pop-in');
+        }, { once: true });
+      }
+
+      function hideHostSpeech() {
+        if (!hostSpeech) return;
+        hostSpeech.classList.remove('is-visible');
+      }
+
+      function showHostPopUp() {
+        if (!hostSprite) return;
+        hostSprite.classList.add('is-visible');
+      }
+
+      // --- Typewriter for round message (auto on entry) ---
+      const msgEl = document.getElementById('roundMessageText');
+      if (msgEl) {
+        const fullText = msgEl.textContent.replace(/\s+/g, ' ').trim();
+        msgEl.textContent = '';
+        msgEl.classList.add('typewriter-caret');
+        startKeyboardSfx();
+
+        let idx = 0;
+        const speed = 28; // smaller = faster
+
+        function showSpeechBubblesThen(callback) {
+          const bubbles = Array.from(document.querySelectorAll('.speech-bubble'));
+          if (bubbles.length === 0) {
+            if (typeof callback === 'function') callback();
+            return;
+          }
+
+          let ended = 0;
+          const onEnd = () => {
+            ended += 1;
+            if (ended >= bubbles.length && typeof callback === 'function') {
+              callback();
+            }
+          };
+
+          bubbles.forEach((b, i) => {
+            // Count completion when each bubble animation ends (after it fades out)
+            b.addEventListener('animationend', onEnd, { once: true });
+
+            // Stagger the bubble pop-ins
+            setTimeout(() => b.classList.add('show'), i * 300);
+          });
+        }
+
+        (function typeNext() {
+          if (idx < fullText.length) {
+            msgEl.textContent += fullText.charAt(idx);
+            idx += 1;
+            setTimeout(typeNext, speed);
+          } else {
+            // typing finished: stop keyboard SFX immediately
+            stopKeyboardSfx();
+
+            // keep caret briefly, then remove and trigger bubbles
+            setTimeout(() => {
+              msgEl.classList.remove('typewriter-caret');
+              // After the speech bubbles finish fading out, pop host + show host speech
+              showSpeechBubblesThen(() => {
+                showHostPopUp();
+                showHostSpeech("Yikes! Wasn't expecting some of these photos huh...");
+              });
+            }, 100);
+          }
+        })();
+      }
+
+      function hasWrongSelected() {
+        return cards.some(c => c.classList.contains('selected') && c.classList.contains('wrong'));
+      }
+
+      function correctSelectedCount() {
+        return cards.filter(c => c.classList.contains('selected') && c.classList.contains('correct')).length;
+      }
+
+      function isSelected(contestantName) {
+        const el = document.querySelector(`.profile-card[data-contestant="${contestantName}"]`);
+        return !!el && el.classList.contains('selected');
+      }
+
+      function updateNextButton() {
+        if (!nextBtn) return;
+
+        // If the player has used both attempts, allow progression regardless of selection
+        if (forceUnlockNext) {
+          nextBtn.disabled = false;
+          nextBtn.classList.add('enabled');
+          return;
+        }
+
+        const alexSelected = isSelected('alex');
+        const chadSelected = isSelected('chadley');
+        const bellaSelected = isSelected('bella');
+
+        // Chadley should be the only correct pick for this round
+        const ok = chadSelected && !alexSelected && !bellaSelected;
+
+        if (ok) {
+          nextBtn.disabled = false;
+          nextBtn.classList.add('enabled');
+        } else {
+          nextBtn.disabled = true;
+          nextBtn.classList.remove('enabled');
+        }
+      }
+
+      // Optional: wire next round navigation (adjust the filename if needed)
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          if (nextBtn.disabled) return;
+          playSfx(sfxButton);
+          setTimeout(() => {
+            window.location.href = 'round4.html';
+          }, 350);
+        });
+      }
+
+      function selectedCount() {
+        return cards.filter(c => c.classList.contains('selected')).length;
+      }
+
+      cards.forEach(card => {
+        card.addEventListener('click', () => {
+          if (lockChoices) return;
+          const isSelected = card.classList.contains('selected');
+
+          // Toggle off (but do NOT allow unselecting a correct answer)
+          if (isSelected) {
+            if (card.classList.contains('correct')) {
+              return;
+            }
+            card.classList.remove('selected', 'correct', 'wrong');
+            updateNextButton();
+            return;
+          }
+
+          // Enforce single selection: player must deselect before choosing another
+          if (selectedCount() >= MAX_SELECTIONS) {
+            return;
+          }
+
+          const isCorrect = (card.dataset.correct === 'true');
+          card.classList.add('selected');
+          card.classList.toggle('correct', isCorrect);
+          card.classList.toggle('wrong', !isCorrect);
+
+          if (!isCorrect) {
+            playSfx(sfxWrong);
+            wrongAttempts += 1;
+
+            // Wrong pick: switch host to thinking + show feedback speech
+            setHostSprite('thinkinghost.png');
+            showHostPopUp();
+
+            // If both attempts are used, force progression
+            if (wrongAttempts >= MAX_ATTEMPTS) {
+              forceUnlockNext = true;
+              lockChoices = true;
+              showHostSpeech("Aye my dear Charmer, both photos had edited features and unrealistic symmetry and beauty whereas Chad had distinct facial features and flaws. Onto the next round!");
+              updateNextButton();
+              return;
+            }
+
+            showHostSpeech("Pay close attention the photo...Tell tale signs are always there whether it's an over-amplified feature or a warped background. Unselect this one and select another one!");
+            hostSpeechHideTimerId = setTimeout(() => {
+              hideHostSpeech();
+              hostSpeechHideTimerId = null;
+            }, 5000);
+          } else {
+            playSfx(sfxCorrect);
+            // Correct pick: switch host to smug + show success speech
+            setHostSprite('smughost.png');
+            showHostPopUp();
+            showHostSpeech("Phew. Close call. My insurance does not cover that decision. You were right to select the photo with no edited features and unrealistic beauty or symmetry!");
+          }
+
+          updateNextButton();
+        });
+      });
+
+      updateNextButton();
+    })();
+  </script>
+</body>
+</html>

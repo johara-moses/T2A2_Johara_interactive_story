@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Love or Lure? – End Game</title>
+
+  <!-- Google fonts for description text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Titillium+Web:wght@200&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="cursor.css">
+
+  <style>
+    @font-face {
+      font-family: "Avalancheno!";
+      src: url("Avalancheno!.woff") format("woff");
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      background-image: url("indesbackground.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      font-family: "Titillium Web", sans-serif;
+    }
+
+    /* Main game area 960 x 540 */
+    .game-wrapper {
+      width: 1000px;
+      height: 600px;
+      position: relative;
+
+      background-image: url("resizedindesbg.png");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+
+      border-radius: 18px;
+      overflow: hidden;
+
+      box-shadow: 0 8px 20px rgba(177, 160, 200, 0.35);
+    }
+
+    /* Soft overlay for readability, pastel look */
+    .intro-overlay {
+      position: absolute;
+      inset: 0;
+      padding: 16px;
+
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+
+      background: none;
+      transform: translateY(20px);
+    }
+
+    .title-row {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: -20px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .game-title {
+      font-family: "Avalancheno!", sans-serif;
+      font-size: 3rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+
+      color: #f28ab2;
+      text-align: center;
+    }
+
+    .game-logo {
+      height: 280px;
+      image-rendering: pixelated;
+      margin-top: 10px;
+      transform: translateY(50px);
+    }
+
+    .host-image {
+      width: 280px;
+      height: auto;
+      margin-top: 25px;
+      image-rendering: pixelated;
+      border-radius: 5px;
+      transform: translateY(50px);
+    }
+     .restart-button {
+      margin-top: 0;
+      padding: 10px 32px;
+
+      border-radius: 999px;
+      color: #ffffff;
+      background: #e574a5;
+      border: 4px solid #e86aa3;
+      image-rendering: pixelated;
+
+
+      font-family: "Jersey 10", sans-serif;
+      font-size: 1.2rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+
+      cursor: pointer;
+      transition:
+        background 0.15s ease,
+        transform 0.1s ease,
+        box-shadow 0.1s ease;
+      box-shadow: 0 4px 10px rgba(201, 177, 211, 0.4);
+    }
+
+    .restart-button:hover {
+      background: linear-gradient(135deg, #e34a5f, #ac3e4e);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(201, 177, 211, 0.5);
+    }
+
+    .restart-button:active {
+      transform: translateY(0);
+      box-shadow: 0 3px 8px rgba(244, 94, 119, 0.4);
+    }
+
+    /* --- Restart button heart burst effect (pixel style) --- */
+.restart-button {
+  position: relative;
+  overflow: visible; /* allow hearts outside the button */
+  --heart-scale: 0;
+  --heart-rot: 0deg;
+  --heart-opacity: 0;
+}
+
+.restart-button .restart-label {
+  position: relative;
+  z-index: 2;
+}
+
+.restart-button .heart-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* 4 pixel hearts around the button */
+.restart-button .heart-layer::before,
+.restart-button .heart-layer::after,
+.restart-button::before,
+.restart-button::after {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  background-image: url("pixelheart.png");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  image-rendering: pixelated;
+  opacity: var(--heart-opacity);
+  transform: translate3d(0,0,0) scale(var(--heart-scale)) rotate(var(--heart-rot));
+  transition: transform 0.22s ease, opacity 0.22s ease;
+  filter: drop-shadow(0 0 6px rgba(232, 49, 144, 0.55));
+  pointer-events: none;
+}
+
+/* top-left */
+.restart-button .heart-layer::before {
+  left: -12px;
+  top: -12px;
+}
+
+/* bottom-left */
+.restart-button .heart-layer::after {
+  left: -14px;
+  bottom: -10px;
+  filter: drop-shadow(0 0 6px rgba(232, 49, 144, 0.4));
+}
+
+/* top-right */
+.restart-button::before {
+  right: -12px;
+  top: -13px;
+  filter: drop-shadow(0 0 6px rgba(232, 49, 144, 0.45));
+}
+
+/* bottom-right */
+.restart-button::after {
+  right: -14px;
+  bottom: -11px;
+}
+
+.restart-button:hover {
+  --heart-scale: 1;
+  --heart-rot: 0deg;
+  --heart-opacity: 1;
+}
+
+.restart-button:active {
+  --heart-scale: 0.9;
+  --heart-rot: 16deg;
+}
+
+.restart-button:active .heart-layer::before,
+.restart-button:active::before {
+  --heart-rot: -16deg;
+}
+
+
+    .description {
+      max-width: 840px;
+      text-align: center;
+
+      font-family: "Jersey 10", sans-serif;
+      font-size: 1.55rem;
+      line-height: 1.4;
+
+      color: #9f2745;
+      padding: 14px 18px 10px;
+      border-radius: 0;
+      border: 4px solid #ff88c2;
+      outline: 3px solid #ffe0f0;
+      box-shadow:
+        0 0 0 4px #ffffff inset,
+        0 6px 0 #d35790;
+      background-color: #ffe0f0;
+      margin-bottom: 30px;
+      margin-top: -16px; /* move the description box higher */
+      animation: none !important;
+      transition: none !important;
+    }
+    /* Reserve the final text height so the box does not shift during typing */
+    .description {
+      position: relative;
+    }
+
+    .description .ghost-text {
+      visibility: hidden;
+      pointer-events: none;
+      display: block;
+      /* Keep it in normal flow to reserve height */
+      white-space: normal;
+    }
+
+    .description .typed-text {
+      position: absolute;
+      inset: 0;
+      padding: inherit; /* match .description padding so the text is not flush to the top */
+      display: block;
+      text-align: center;
+      width: 100%;
+    }
+/* Typewriter caret for intro description */
+    #introDescription.typewriter-caret::after {
+      content: "|";
+      display: inline-block;
+      margin-left: 6px;
+      animation: caretBlink 0.85s steps(1) infinite;
+      color: #9f2745;
+    }
+
+    @keyframes caretBlink {
+      50% { opacity: 0; }
+    }
+
+    /* Dancing spotlights overlay */
+    .spotlights {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .spotlight {
+      position: absolute;
+      top: -30%;
+      width: 900px;
+      height: 920px;
+      opacity: 0.55;
+      filter: blur(1.2px);
+      transform-origin: 50% 0%;
+      mix-blend-mode: screen;
+
+      /* warm yellow glow cone */
+      background:
+        radial-gradient(ellipse at 50% 16%, rgba(255, 244, 180, 1) 0%, rgba(255, 230, 140, 0.55) 28%, rgba(255, 230, 140, 0.0) 65%),
+        conic-gradient(from 180deg at 50% 0%, rgba(255, 220, 120, 0.0) 0deg, rgba(255, 220, 120, 0.55) 20deg, rgba(255, 220, 120, 0.0) 40deg);
+      clip-path: polygon(50% 0%, 64% 12%, 80% 36%, 88% 60%, 94% 100%, 6% 100%, 12% 60%, 20% 36%, 36% 12%);
+    }
+
+    /* Two edge spotlights */
+    .spotlight.left {
+      left: -20%;
+      animation: sweepLeft 6.5s ease-in-out infinite;
+    }
+
+    .spotlight.right {
+      right: -20%;
+      animation: sweepRight 6.8s ease-in-out infinite;
+    }
+
+    @keyframes sweepLeft {
+      0%   { transform: rotate(-26deg) translateY(0) scaleX(0.95); }
+      40%  { transform: rotate(6deg) translateY(14px) scaleX(1.05); }
+      75%  { transform: rotate(-14deg) translateY(-12px) scaleX(0.98); }
+      100% { transform: rotate(-26deg) translateY(0) scaleX(0.95); }
+    }
+
+    @keyframes sweepRight {
+      0%   { transform: rotate(26deg) translateY(0) scaleX(0.95); }
+      40%  { transform: rotate(-6deg) translateY(14px) scaleX(1.05); }
+      75%  { transform: rotate(14deg) translateY(-12px) scaleX(0.98); }
+      100% { transform: rotate(26deg) translateY(0) scaleX(0.95); }
+    }
+
+    /* Stage curtains */
+    .curtains {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .curtain {
+      width: 120px;
+      height: 100%;
+      background:
+        repeating-linear-gradient(
+          to right,
+          #8f0f1f 0px,
+          #b0122a 12px,
+          #6e0b16 24px
+        );
+      box-shadow:
+        inset -10px 0 20px rgba(0,0,0,0.25),
+        inset 10px 0 20px rgba(255,255,255,0.15);
+    }
+
+    .curtain.left {
+      border-right: 4px solid #7a1630;
+    }
+
+    .curtain.right {
+      border-left: 4px solid #7a1630;
+    }
+
+    /* Floating pixel hearts */
+    .hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 2; /* above curtains/spotlights, below game-wrapper UI */
+    }
+
+    .pixel-heart {
+      position: absolute;
+      bottom: -40px;
+      width: 18px;
+      height: 18px;
+      image-rendering: pixelated;
+      opacity: 1.95;
+
+      background-image: url("pixelheart.png");
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+
+      filter: drop-shadow(0 0 6px rgba(232, 49, 144, 0.55));
+    }
+
+    @keyframes floatHearts {
+      0% {
+        transform: translate3d(0, 0, 0) scale(var(--s)) rotate(var(--r));
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.95;
+      }
+      100% {
+        transform: translate3d(var(--x), calc(-1 * var(--h)), 0) scale(var(--s)) rotate(calc(var(--r) + 12deg));
+        opacity: 0;
+      }
+    }
+
+    /* Keep UI above the spotlights and hearts */
+    .intro-overlay { position: relative; z-index: 2; }
+
+    .game-wrapper { position: relative; z-index: 3; }
+  </style>
+</head>
+<body>
+
+  <audio id="bgm" preload="auto" loop>
+    <source src="Datingstartsoundtrack.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxCheer" preload="auto">
+    <source src="crowdcheering.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxKeyboard" preload="auto">
+    <source src="keyboard.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="curtains" aria-hidden="true">
+    <div class="curtain left"></div>
+    <div class="curtain right"></div>
+  </div>
+
+  <div class="spotlights" aria-hidden="true">
+    <div class="spotlight left"></div>
+    <div class="spotlight right"></div>
+  </div>
+
+  <div class="hearts" id="heartsLayer" aria-hidden="true"></div>
+
+  <div class="game-wrapper">
+    <div class="intro-overlay">
+
+      <div class="title-row">
+        <img src="logo4.png" alt="Love or Lure Logo" class="game-logo">
+        <img src="goodbyehost.png" alt="Game show host" class="host-image">
+      </div>
+
+      <p class="description">
+        <span class="ghost-text" id="introDescriptionGhost">
+          That is the final buzzer for Love or Lure! Thanks for playing, here is a tip: 
+          while all contestants showed small warning signs, Alex and Bella stood out for rushing intimacy, 
+          steering chats off-platform, and pushing trust too quickly. Stay sharp out there, Charmer!
+        </span>
+        <span class="typed-text" id="introDescription"></span>
+      </p>
+      <button class="restart-button" id="restartGame">
+      <span class="heart-layer" aria-hidden="true"></span>
+      <span class="restart-label">Restart Game</span>
+      </button>
+          </div>
+  </div>
+
+  <script>
+
+     // --- Background music (BGM) controller ---
+  const BGM_TIME_KEY = 'lol_bgm_time';
+  const BGM_PLAY_KEY = 'lol_bgm_playing';
+
+  const bgm = document.getElementById('bgm');
+  let bgmSaveTimer = null;
+
+  bgm.volume = 0.15;
+
+  // --- End screen crowd cheer ---
+  const sfxCheer = document.getElementById('sfxCheer');
+
+  if (sfxCheer) {
+    sfxCheer.volume = 0.75;
+    sfxCheer.load();
+
+    // Try to play immediately; if blocked, unlock on first gesture
+    const playCheer = () => {
+      const p = sfxCheer.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    };
+
+    // Attempt on load
+    playCheer();
+
+    // Fallback: first user interaction
+    document.addEventListener('pointerdown', playCheer, { once: true });
+    document.addEventListener('keydown', playCheer, { once: true });
+  }
+
+  // --- Keyboard typewriter SFX ---
+  const sfxKeyboard = document.getElementById('sfxKeyboard');
+  let activeKeyboardSfx = null;
+
+  if (sfxKeyboard) {
+    sfxKeyboard.volume = 0.35;
+    sfxKeyboard.load();
+  }
+
+  function startKeyboardSfx() {
+    if (!sfxKeyboard) return;
+
+    // Stop any previous instance
+    if (activeKeyboardSfx) {
+      try { activeKeyboardSfx.pause(); } catch (e) {}
+      try { activeKeyboardSfx.currentTime = 0; } catch (e) {}
+      try { activeKeyboardSfx.remove(); } catch (e) {}
+      activeKeyboardSfx = null;
+    }
+
+    try {
+      const clone = sfxKeyboard.cloneNode(true);
+      clone.volume = sfxKeyboard.volume;
+      activeKeyboardSfx = clone;
+
+      const p = clone.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+
+      clone.addEventListener('ended', () => {
+        if (activeKeyboardSfx === clone) activeKeyboardSfx = null;
+        try { clone.remove(); } catch (e) {}
+      });
+    } catch (e) {}
+  }
+
+  function stopKeyboardSfx() {
+    if (!activeKeyboardSfx) return;
+    try { activeKeyboardSfx.pause(); } catch (e) {}
+    try { activeKeyboardSfx.currentTime = 0; } catch (e) {}
+    try { activeKeyboardSfx.remove(); } catch (e) {}
+    activeKeyboardSfx = null;
+  }
+
+  function saveBgmTime() {
+    if (!bgm) return;
+    try { localStorage.setItem(BGM_TIME_KEY, String(bgm.currentTime || 0)); } catch (e) {}
+  }
+
+  function stopBgmSaving() {
+    if (bgmSaveTimer) {
+      clearInterval(bgmSaveTimer);
+      bgmSaveTimer = null;
+    }
+  }
+
+  function startBgmSaving() {
+    stopBgmSaving();
+    bgmSaveTimer = setInterval(saveBgmTime, 500);
+  }
+
+  function initBgm() {
+    if (!bgm) return;
+
+    // Restore previous timestamp (if any)
+    const savedTime = parseFloat(localStorage.getItem(BGM_TIME_KEY) || '0');
+    if (!Number.isNaN(savedTime) && savedTime > 0) {
+      // Guard: set only after metadata is ready
+      bgm.addEventListener('loadedmetadata', () => {
+        try { bgm.currentTime = Math.min(savedTime, bgm.duration || savedTime); } catch (e) {}
+      }, { once: true });
+    }
+
+    // If music was previously started, try to resume (may still be blocked until a user gesture)
+    const shouldPlay = localStorage.getItem(BGM_PLAY_KEY) === '1';
+    if (shouldPlay) {
+      bgm.play().then(() => startBgmSaving()).catch(() => {});
+    }
+
+    // Persist on navigation
+    window.addEventListener('beforeunload', () => {
+      saveBgmTime();
+      try { localStorage.setItem(BGM_PLAY_KEY, bgm && !bgm.paused ? '1' : '0'); } catch (e) {}
+      stopBgmSaving();
+    });
+  }
+
+  initBgm();
+  
+    // Typewriter animation for intro description
+    const descEl = document.getElementById('introDescription');
+    const ghostEl = document.getElementById('introDescriptionGhost');
+
+    if (descEl && ghostEl) {
+      const fullText = ghostEl.textContent.replace(/\s+/g, ' ').trim();
+      descEl.textContent = '';
+      descEl.classList.add('typewriter-caret');
+
+      // Start keyboard SFX when typing begins
+      startKeyboardSfx();
+
+      let idx = 0;
+      const speed = 18; // match round message typing speed
+
+      (function typeNext() {
+        if (idx < fullText.length) {
+          descEl.textContent += fullText.charAt(idx);
+          idx += 1;
+          setTimeout(typeNext, speed);
+        } else {
+          // Stop keyboard SFX immediately when typing finishes
+          stopKeyboardSfx();
+
+          // Match round message: brief pause, then remove caret
+          setTimeout(() => descEl.classList.remove('typewriter-caret'), 600);
+        }
+      })();
+    }
+
+    // Floating hearts generator
+    const heartsLayer = document.getElementById('heartsLayer');
+
+    function spawnHeart() {
+      if (!heartsLayer) return;
+
+      const heart = document.createElement('div');
+      heart.className = 'pixel-heart';
+
+      // Randomize start position and motion
+      const startX = Math.random() * window.innerWidth;
+      const driftX = (Math.random() * 160 - 80); // -80..80 px
+      const riseH = window.innerHeight + 140;
+      const scale = 0.75 + Math.random() * 0.9;
+      const rot = (Math.random() * 30 - 15);
+      const dur = 4.5 + Math.random() * 3.5;
+
+      heart.style.left = `${startX}px`;
+      heart.style.setProperty('--x', `${driftX}px`);
+      heart.style.setProperty('--h', `${riseH}px`);
+      heart.style.setProperty('--s', scale.toFixed(2));
+      heart.style.setProperty('--r', `${rot.toFixed(1)}deg`);
+      heart.style.animation = `floatHearts ${dur.toFixed(2)}s linear forwards`;
+
+      heartsLayer.appendChild(heart);
+
+      // Cleanup
+      heart.addEventListener('animationend', () => heart.remove());
+    }
+
+    // Spawn rate (lower = more hearts)
+    const HEART_INTERVAL_MS = 260;
+    setInterval(spawnHeart, HEART_INTERVAL_MS);
+
+    // Restart Game button
+    const restartBtn = document.getElementById('restartGame');
+    if (restartBtn) {
+      restartBtn.addEventListener('click', () => {
+        window.location.href = 'loveorlure.html';
+      });
+    }
+  </script>
+</body>
+</html>

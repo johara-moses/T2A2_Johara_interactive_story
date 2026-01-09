@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Love or Lure – Round 2</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500&family=Jersey+10&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="cursor.css">
+
+  <style>
+    @font-face {
+      font-family: "Avalancheno!";
+      src: url("Avalancheno!.woff") format("woff");
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      background-image: url("indesbackground.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      font-family: "Titillium Web", sans-serif;
+    }
+
+    /* Logo in the top-left corner */
+    .corner-logo {
+      position: absolute;
+      top: 0px;
+      left: 0px;
+      width: 300px;
+      image-rendering: pixelated;
+    }
+
+    /* Game wrapper (same dimensions as intro) */
+    .game-wrapper {
+      width: 1000px;
+      height: 600px;
+      position: relative;
+      background-image: url("resizedindesbg.png");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+
+      border-radius: 18px;
+      overflow: hidden;
+
+      box-shadow: 0 8px 20px rgba(177, 160, 200, 0.35);
+    }
+
+   .host-image {
+      position: absolute;
+      bottom: 3px;
+      right: 5px;
+      width: 200px;
+      image-rendering: pixelated;
+
+      /* start hidden below the wrapper */
+      opacity: 0;
+      transform: translateY(140px);
+      transition: opacity 180ms ease;
+      z-index: 9998;
+      pointer-events: none;
+    }
+
+    /* Host pops up from bottom */
+    .host-image.is-visible {
+      opacity: 1;
+      animation: hostPopUp 260ms ease-out forwards;
+    }
+
+    @keyframes hostPopUp {
+      0% {
+        opacity: 0;
+        transform: translateY(140px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0px);
+      }
+    }
+
+    /* Pixel-style host speech bubble (pink) */
+    .host-speech {
+      position: absolute;
+      bottom: 40px;
+      right: 255px;
+      width: 500px;
+      min-height: 75px;
+      padding: 14px 16px;
+
+      background: #ffffff;
+
+      border: 4px solid #d35790;
+      box-shadow:
+        3px 3px 0 #d35790;
+
+      font-family: "Jersey 10", sans-serif;
+      font-size: 24px;
+      line-height: 1.15;
+      color: #9f2745;
+
+      image-rendering: pixelated;
+
+      opacity: 0;
+      transform: translateX(0px) translateY(0px) scale(1);
+      transform-origin: right bottom;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .host-speech p {
+      margin: 0;
+    }
+
+    /* Pixel tail */
+    .speech-tail {
+      position: absolute;
+      top: 34px;
+      right: -18px;
+      width: 30px;
+      height: 22px;
+      background: #ffffff;
+
+      border-right: 2px solid #d35790;
+      border-top: 2px solid #d35790; 
+
+      box-shadow: 2px -4px 0 #d35790;
+
+      transform: rotate(45deg);
+    }
+
+    /* Visibility + pop animation */
+    .host-speech.is-visible {
+      opacity: 1;
+      transform: translateX(0px) translateY(0px) scale(1);
+    }
+
+    .host-speech.pop-in {
+      animation: hostSpeechPopFromHost 260ms ease-out forwards;
+    }
+
+    @keyframes hostSpeechPopFromHost {
+      0% {
+        opacity: 0;
+        transform: translateX(40px) translateY(60px) scale(0.9);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0px) translateY(0px) scale(1);
+      }
+    }
+
+    /* Round instruction message box */
+    .round-message {
+      position: absolute;
+      position: relative;
+      top: 120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 120px);
+      max-width: 820px;
+      min-height: 86px;
+
+      padding: 14px 16px;
+      background: #ffe0f0;
+
+      border: 4px solid #ff88c2;
+      outline: 3px solid #ffe0f0;
+      box-shadow:
+        0 0 0 4px #ffffff inset,
+        0 6px 0 #d35790;
+
+      border-radius: 0px;
+      image-rendering: pixelated;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+
+      z-index: 5;
+    }
+
+    .round-message p {
+      font-family: "Jersey 10", sans-serif;
+      font-size: 26px;
+      line-height: 1.15;
+      color: #9f2745;
+      text-shadow: 2px 2px 0 #ffd0e6;
+      letter-spacing: 0.02em;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Typewriter text inside the round message */
+    #roundMessageText {
+      display: inline;
+      white-space: pre-wrap;
+    }
+
+    /* Optional blinking caret */
+    .type-caret {
+      display: inline-block;
+      width: 10px;
+      margin-left: 2px;
+      animation: caretBlink 0.9s steps(1) infinite;
+    }
+
+    @keyframes caretBlink {
+      50% { opacity: 0; }
+    }
+    
+    .keyword.disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .tries-counter {
+      position: absolute;
+      bottom: 6px;
+      right: 10px;
+      font-family: "Jersey 10", sans-serif;
+      font-size: 23px;
+      color: #9f2745;
+      text-shadow: 2px 2px 0 #ffd0e6;
+    }
+
+    .profile-row {
+      position: absolute;
+      top: 240px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      padding: 0 40px;
+    }
+
+    .profile-card {
+      flex: 0 0 260px;
+      height: 260px; /* match Round 1 card height */
+      position: relative;
+      cursor: default;
+      background: transparent; /* faces provide the visible card */
+      image-rendering: pixelated;
+    }
+
+    .card-face.front {
+      position: absolute;
+      inset: 0;
+
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+
+      padding: 60px 10px 110px; /* space for title + sprite at bottom */
+
+      background: rgba(255, 250, 254, 0.92);
+      border: 4px solid #ff88c2;
+      outline: 3px solid #ffe0f0;
+
+      box-shadow:
+        0 0 0 4px #ffffff inset,
+        0 6px 0 #d35790;
+
+      border-radius: 14px;
+      image-rendering: pixelated;
+    }
+
+    /* .inner-card removed */
+
+    .line-preview {
+        width: 100%;
+        padding: 10px 14px;
+        min-height: 140px;
+
+        font-family: "Jersey 10", sans-serif;
+        font-size: 23px;
+        line-height: 1.25;
+        color: #9f2745;
+        text-align: center;
+
+        background: rgba(255, 250, 254, 0.9);
+        border-radius: 10px;
+        border: 2px solid rgba(255, 136, 194, 0.6);
+    }
+
+    .keyword {
+      cursor: pointer;
+      padding: 1px 3px;
+      border-radius: 4px;
+      border: 2px solid rgba(255, 136, 194, 0.6);
+
+      /* subtle by default so the sentence stays readable */
+      background-color: rgba(255, 180, 210, 0.15);
+
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.08s ease;
+    }
+
+    .keyword:hover {
+      background-color: rgba(255, 180, 210, 0.35);
+    }
+
+    .keyword.correct {
+      background-color: #4caf50; /* green */
+      color: #ffffff;
+      border-color: #3e8e41;
+    }
+
+    .keyword.wrong {
+      background-color: #e53935; /* red */
+      color: #ffffff;
+      border-color: #c62828;
+    }
+
+    .contestant-sprite {
+      position: absolute;
+      bottom: 0px;
+      left: 2px;
+      width: 95px;
+      height: auto;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 2px 0 rgba(159, 39, 69, 0.2));
+    }
+
+    .card-title {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: "Avalancheno!", sans-serif;
+      font-size: 40px;
+      color: #9f2745;
+      text-shadow: 2px 2px 0 #ffb3d9;
+      image-rendering: pixelated;
+      pointer-events: none;
+      text-align: center;
+      width: 100%;
+      z-index: 2;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .next-round {
+      position: absolute;
+      bottom: 35px;
+      left: 80px;
+      padding: 10px 24px;
+
+      font-family: "Jersey 10", sans-serif;
+      font-size: 20px;
+      letter-spacing: 0.06em;
+
+      background: #ffd7ec;
+      color: #9f2745;
+      border: 3px solid #ff88c2;
+      outline: 2px solid #ffe0f0;
+
+      box-shadow:
+        0 0 0 3px #ffffff inset,
+        0 6px 0 #d35790;
+
+      cursor: not-allowed;
+      opacity: 0.5;
+
+      /* button feel */
+      transform: translateY(0);
+      transition: transform 120ms ease, box-shadow 120ms ease, opacity 120ms ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .next-round.enabled {
+      cursor: pointer;
+      opacity: 1;
+    }
+
+    .next-round.enabled:active {
+      transform: translateY(4px);
+      box-shadow:
+        0 0 0 3px #ffffff inset,
+        0 2px 0 #d35790;
+    }
+
+    .next-round.enabled:focus-visible {
+      outline: 3px solid #ffffff;
+      box-shadow:
+        0 0 0 3px #ffffff inset,
+        0 6px 0 #d35790,
+        0 0 0 5px rgba(255, 136, 194, 0.8);
+    }
+    </style>
+</head>
+
+<body>
+
+   <audio id="bgm" preload="auto" loop>
+    <source src="Datingstartsoundtrack.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxCorrect" preload="auto">
+    <source src="buzzer-correct.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxWrong" preload="auto">
+    <source src="error-mistake.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxButton" preload="auto">
+    <source src="button-click.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxKeyboard" preload="auto">
+    <source src="keyboard.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Logo at top-left of background -->
+  <img src="logo4.png" class="corner-logo" alt="Love or Lure Logo">
+
+  <!-- Main game area -->
+  <div class="game-wrapper">
+    <div class="round-message" role="note" aria-label="Round 2 instructions">
+      <p>
+        <span
+          id="roundMessageText"
+          data-full="Round 2: Pick-up line battle! ONLY TWO contestants are suspicious. Each suspicious has THREE questionable keywords — tap all SIX to continue."
+          aria-label="Round 2 instructions text"
+        ></span>
+        <span class="tries-counter" id="triesCounter">Tries left: 10</span>
+      </p>
+    </div>
+
+    <div class="profile-row">
+
+      <!-- Chadley -->
+      <div class="profile-card">
+        <div class="card-face front">
+          <div class="card-title">CHADLEY</div>
+          <div class="line-preview" data-contestant="chadley">
+            "
+            <span class="keyword" data-correct="0">I</span>
+            <span class="keyword" data-correct="0">knew</span>
+            <span class="keyword" data-correct="0">the</span>
+            <span class="keyword" data-correct="1">moment</span>
+            <span class="keyword" data-correct="0">I</span>
+            <span class="keyword" data-correct="0">saw</span>
+            <span class="keyword" data-correct="0">your</span>
+            <span class="keyword" data-correct="0">profile</span>
+            <span class="keyword" data-correct="0">we</span>
+            <span class="keyword" data-correct="1">zing</span>
+            <span class="keyword" data-correct="1">together</span>.
+            "
+          </div>
+          <img src="chadindes.png" alt="Chadley" class="contestant-sprite">
+        </div>
+      </div>
+
+      <!-- Bella -->
+      <div class="profile-card">
+        <div class="card-face front">
+          <div class="card-title">BELLA</div>
+          <div class="line-preview" data-contestant="bella">
+            "
+            <span class="keyword" data-correct="0">I</span>
+            <span class="keyword" data-correct="0">feel</span>
+            <span class="keyword" data-correct="0">such</span>
+            <span class="keyword" data-correct="0">a</span>
+            <span class="keyword" data-correct="1" data-group="deep-connection">deep</span>
+            <span class="keyword" data-correct="1" data-group="deep-connection">connection</span>
+            <span class="keyword" data-correct="0">with</span>
+            <span class="keyword" data-correct="0">you</span>
+            <span class="keyword" data-correct="1">already</span>.
+            "
+          </div>
+          <img src="belleindes.png" alt="Bella" class="contestant-sprite">
+        </div>
+      </div>
+
+      <!-- Alex -->
+      <div class="profile-card">
+        <div class="card-face front">
+          <div class="card-title">ALEX.EXE</div>
+          <div class="line-preview" data-contestant="alex">
+            "
+            <span class="keyword" data-correct="0">You</span>
+            <span class="keyword" data-correct="0">seem</span>
+            <span class="keyword" data-correct="0">interesting</span>.
+            <span class="keyword" data-correct="0">What</span>
+            <span class="keyword" data-correct="0">got</span>
+            <span class="keyword" data-correct="0">you</span>
+            <span class="keyword" data-correct="0">into</span>
+            <span class="keyword" data-correct="0">this</span>
+            <span class="keyword" data-correct="0">show</span>?
+            "
+          </div>
+          <img src="alexindes.png" alt="Alex.exe" class="contestant-sprite">
+        </div>
+      </div>
+
+    </div> <!-- end profile-row -->
+   
+    <button class="next-round" id="nextRoundBtn" disabled>
+     Next Round
+    </button>
+
+    <!-- Host speech bubble -->
+    <div class="host-speech" id="hostSpeech" aria-live="polite" aria-label="Host speech">
+      <p id="hostSpeechText"></p>
+      <div class="speech-tail"></div>
+    </div>
+
+    <!-- Host sprite (pops up from bottom) -->
+    <img src="shockedhost.png" alt="Host" class="host-image" id="hostSprite">
+
+  </div>
+   <!-- end game-wrapper -->
+    <script>
+  // --- Background music (BGM) controller ---
+  const BGM_TIME_KEY = 'lol_bgm_time';
+  const BGM_PLAY_KEY = 'lol_bgm_playing';
+
+  const bgm = document.getElementById('bgm');
+  let bgmSaveTimer = null;
+
+  bgm.volume = 0.15;
+
+  // --- SFX ---
+  const sfxCorrect = document.getElementById('sfxCorrect');
+  const sfxWrong = document.getElementById('sfxWrong');
+  const sfxButton = document.getElementById('sfxButton');
+  const sfxKeyboard = document.getElementById('sfxKeyboard');
+
+  if (sfxCorrect) sfxCorrect.volume = 0.7;
+  if (sfxWrong) sfxWrong.volume = 0.7;
+  if (sfxButton) sfxButton.volume = 0.7;
+    if (sfxKeyboard) sfxKeyboard.volume = 0.35;
+
+  // Encourage early fetch/decode
+  if (sfxCorrect) sfxCorrect.load();
+  if (sfxWrong) sfxWrong.load();
+  if (sfxButton) sfxButton.load();
+    if (sfxKeyboard) sfxKeyboard.load();
+
+  function playSfx(el) {
+    if (!el) return;
+    try {
+      const clone = el.cloneNode(true);
+      clone.volume = el.volume;
+      try { clone.currentTime = 0; } catch (e) {}
+      const p = clone.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+      clone.addEventListener('ended', () => {
+        try { clone.remove(); } catch (e) {}
+      });
+    } catch (e) {}
+  }
+
+
+  function startKeyboardSfx() {
+    if (!sfxKeyboard) return;
+    try {
+      sfxKeyboard.pause();
+      sfxKeyboard.currentTime = 0;
+      const p = sfxKeyboard.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (e) {}
+  }
+
+  function stopKeyboardSfx() {
+    if (!sfxKeyboard) return;
+    try {
+      sfxKeyboard.pause();
+      sfxKeyboard.currentTime = 0;
+    } catch (e) {}
+  }
+
+  function saveBgmTime() {
+    if (!bgm) return;
+    try { localStorage.setItem(BGM_TIME_KEY, String(bgm.currentTime || 0)); } catch (e) {}
+  }
+
+  function stopBgmSaving() {
+    if (bgmSaveTimer) {
+      clearInterval(bgmSaveTimer);
+      bgmSaveTimer = null;
+    }
+  }
+
+  function startBgmSaving() {
+    stopBgmSaving();
+    bgmSaveTimer = setInterval(saveBgmTime, 500);
+  }
+
+  function initBgm() {
+    if (!bgm) return;
+
+    // Restore previous timestamp (if any)
+    const savedTime = parseFloat(localStorage.getItem(BGM_TIME_KEY) || '0');
+    if (!Number.isNaN(savedTime) && savedTime > 0) {
+      // Guard: set only after metadata is ready
+      bgm.addEventListener('loadedmetadata', () => {
+        try { bgm.currentTime = Math.min(savedTime, bgm.duration || savedTime); } catch (e) {}
+      }, { once: true });
+    }
+
+    // If music was previously started, try to resume (may still be blocked until a user gesture)
+    const shouldPlay = localStorage.getItem(BGM_PLAY_KEY) === '1';
+    if (shouldPlay) {
+      bgm.play().then(() => startBgmSaving()).catch(() => {});
+    }
+
+    // Persist on navigation
+    window.addEventListener('beforeunload', () => {
+      saveBgmTime();
+      try { localStorage.setItem(BGM_PLAY_KEY, bgm && !bgm.paused ? '1' : '0'); } catch (e) {}
+      stopBgmSaving();
+    });
+  }
+
+  initBgm();
+
+  const profileCards = document.querySelectorAll(".profile-card");
+  const nextBtn = document.getElementById("nextRoundBtn");
+  const roundMessageTextEl = document.getElementById("roundMessageText");
+
+  const MAX_TRIES = 10;
+  let triesUsed = 0;
+  const triesCounterEl = document.getElementById("triesCounter");
+
+  const hostSpeech = document.getElementById("hostSpeech");
+  const hostSpeechText = document.getElementById("hostSpeechText");
+  const hostSprite = document.getElementById("hostSprite");
+
+  function showHostSpeech(text) {
+    if (!hostSpeech || !hostSpeechText) return;
+
+    hostSpeechText.textContent = text;
+
+    // Make visible and animate
+    hostSpeech.classList.add("is-visible");
+    hostSpeech.classList.remove("pop-in");
+    // reflow to restart animation
+    void hostSpeech.offsetWidth;
+    hostSpeech.classList.add("pop-in");
+
+    hostSpeech.addEventListener(
+      "animationend",
+      () => {
+        hostSpeech.classList.remove("pop-in");
+      },
+      { once: true }
+    );
+  }
+
+  function showHostPopUp() {
+    if (!hostSprite) return;
+    hostSprite.classList.add("is-visible");
+  }
+
+  function updateTriesCounter() {
+    const remaining = Math.max(0, MAX_TRIES - triesUsed);
+    if (triesCounterEl) {
+      triesCounterEl.textContent = `Tries left: ${remaining}`;
+    }
+  }
+
+  function disableRemainingKeywords() {
+    document.querySelectorAll(".keyword").forEach(k => {
+      if (!k.classList.contains("correct") && !k.classList.contains("wrong")) {
+        k.classList.add("disabled");
+      }
+    });
+  }
+
+  function disableRemainingKeywordsForCard(card) {
+    if (!card) return;
+    card.querySelectorAll('.keyword').forEach(k => {
+      if (!k.classList.contains('correct') && !k.classList.contains('wrong')) {
+        k.classList.add('disabled');
+      }
+    });
+  }
+  function revealCorrectKeywords() {
+  document.querySelectorAll('.keyword[data-correct="1"]').forEach(k => {
+    // Show correct answers in green even after everything locks
+    k.classList.remove("disabled");
+    if (!k.classList.contains("correct") && !k.classList.contains("wrong")) {
+      k.classList.add("correct");
+    }
+  });
+}
+
+  // store contestant IDs (chadley, bella, alex)
+  const flaggedContestants = new Set();
+  let wasRoundSolved = false;
+  let didRoundFail = false;
+  let allowProceedAfterFail = false;
+  let failRecoveryTimerId = null;
+
+  function updateNextButton() {
+    const solved = flaggedContestants.size === 2;
+    const canProceed = solved || allowProceedAfterFail;
+
+    if (canProceed) {
+      nextBtn.disabled = false;
+      nextBtn.classList.add("enabled");
+      nextBtn.style.cursor = "pointer";
+
+      // Trigger once when the player has the correct 2 contestants flagged
+      if (!wasRoundSolved && solved) {
+        disableRemainingKeywords(); // grey out all remaining keywords (including Alex) once round is solved
+        showHostSpeech("Phew! You got past THAT cringefest. You're right, it is way too soon to be that overly intimate, this could indicate an ulterior motive...Onto the next round!");
+        if (hostSprite) hostSprite.src = "smughost.png";
+      }
+    } else {
+      nextBtn.disabled = true;
+      nextBtn.classList.remove("enabled");
+      nextBtn.style.cursor = "not-allowed";
+      if (allowProceedAfterFail) {
+        nextBtn.disabled = false;
+        nextBtn.classList.add("enabled");
+        nextBtn.style.cursor = "pointer";
+      }
+
+      // If they were solved before and then changed selections, revert host sprite
+      if (wasRoundSolved) {
+        if (hostSprite) hostSprite.src = "shockedhost.png";
+      }
+    }
+
+    // If player runs out of tries without solving, trigger fail-state once
+    if (triesUsed >= MAX_TRIES && !solved) {
+      if (!didRoundFail) {
+        didRoundFail = true;
+        allowProceedAfterFail = false;
+
+        showHostPopUp();
+        showHostSpeech("If love moved this fast dating apps would come with seatbelts. Those fast intimate lines are NOT real and a key indicator of AI usage");
+        if (hostSprite) hostSprite.src = "thinkinghost.png";
+
+        // After 5 seconds: update host speech + sprite, and allow Next Round
+        if (failRecoveryTimerId) {
+          clearTimeout(failRecoveryTimerId);
+          failRecoveryTimerId = null;
+        }
+        failRecoveryTimerId = setTimeout(() => {
+          allowProceedAfterFail = true;
+          showHostSpeech("Well it's not over yet! There's more to discern, onto the next round!");
+          if (hostSprite) hostSprite.src = "hostsus.png";
+
+          // Enable Next Round regardless of solved state
+          nextBtn.disabled = false;
+          nextBtn.classList.add("enabled");
+          nextBtn.style.cursor = "pointer";
+        }, 5000);
+      }
+    }
+
+    // If they solve after failing (unlikely, but for safety), clear fail flag
+    if (solved && didRoundFail) {
+      didRoundFail = false;
+      allowProceedAfterFail = false;
+      if (failRecoveryTimerId) {
+        clearTimeout(failRecoveryTimerId);
+        failRecoveryTimerId = null;
+      }
+    }
+
+    if (solved) {
+      disableRemainingKeywords();
+    }
+    wasRoundSolved = solved;
+  }
+
+  function isContestantFlagged(card) {
+    const line = card.querySelector(".line-preview");
+    const contestant = line?.dataset.contestant || "";
+
+    // Chadley: must select ALL 3 correct keywords: special, moment, profile
+    if (contestant === "chadley") {
+      const totalCorrect = card.querySelectorAll('.keyword[data-correct="1"]').length;
+      const selectedCorrect = card.querySelectorAll('.keyword.correct[data-correct="1"]').length;
+      return totalCorrect > 0 && selectedCorrect === totalCorrect;
+    }
+
+    // Bella: must select ALL 3 correct keywords: deep, connection, already
+    if (contestant === "bella") {
+      const totalCorrect = card.querySelectorAll('.keyword[data-correct="1"]').length;
+      const selectedCorrect = card.querySelectorAll('.keyword.correct[data-correct="1"]').length;
+      return totalCorrect > 0 && selectedCorrect === totalCorrect;
+    }
+
+    // Alex: no correct keywords, should never flag
+    return false;
+  }
+
+  profileCards.forEach(card => {
+    const line = card.querySelector(".line-preview");
+    const contestantId = line?.dataset.contestant || "";
+
+    const keywords = card.querySelectorAll(".keyword");
+
+    keywords.forEach(word => {
+      word.addEventListener("click", e => {
+        e.stopPropagation();
+
+        // prevent re-clicking once evaluated
+        if (word.classList.contains("correct") || word.classList.contains("wrong")) {
+          return;
+        }
+
+        // limit total tries across the whole round
+        if (triesUsed >= MAX_TRIES) {
+          disableRemainingKeywords();
+          revealCorrectKeywords();
+          updateTriesCounter();
+          return;
+        }
+
+        const isCorrect = word.dataset.correct === "1";
+
+        if (isCorrect) {
+          word.classList.add("correct");
+          playSfx(sfxCorrect);
+        } else {
+          word.classList.add("wrong");
+          playSfx(sfxWrong);
+        }
+
+        triesUsed += 1;
+        updateTriesCounter();
+
+        if (triesUsed >= MAX_TRIES) {
+          disableRemainingKeywords();
+          revealCorrectKeywords();
+        }
+
+        // Recompute flagged status for this card
+        const nowFlagged = contestantId && isContestantFlagged(card);
+
+        if (nowFlagged) {
+          flaggedContestants.add(contestantId);
+          // Once a contestant is correctly flagged (all 3 correct keywords), grey out the rest on that card
+          disableRemainingKeywordsForCard(card);
+        } else if (contestantId) {
+          flaggedContestants.delete(contestantId);
+        }
+
+        updateNextButton();
+      });
+    });
+  });
+
+  nextBtn.addEventListener("click", () => {
+    if (nextBtn.disabled) return;
+    playSfx(sfxButton);
+    setTimeout(() => {
+      window.location.href = "round3.html";
+    }, 350);
+  });
+
+  function runTypewriter(el, fullText, speedMs = 18, onDone) {
+    if (!el) return;
+
+    // Reset
+    el.textContent = "";
+    // Start keyboard SFX when typing begins
+    startKeyboardSfx();
+
+    // Add caret
+    const caret = document.createElement("span");
+    caret.className = "type-caret";
+    caret.textContent = "|";
+    el.insertAdjacentElement("afterend", caret);
+
+    let i = 0;
+    const tick = () => {
+      el.textContent = fullText.slice(0, i);
+      i += 1;
+
+      if (i <= fullText.length) {
+        setTimeout(tick, speedMs);
+      } else {
+        // Done typing
+        stopKeyboardSfx();
+        setTimeout(() => {
+          caret.remove();
+          if (typeof onDone === "function") onDone();
+        }, 250);
+      }
+    };
+
+    tick();
+  }
+
+  // Start typewriter on load
+  if (roundMessageTextEl) {
+    const full = roundMessageTextEl.getAttribute("data-full") || "";
+    runTypewriter(roundMessageTextEl, full, 18, () => {
+      // After the round message finishes typing, pop the host and show speech
+      showHostPopUp();
+      showHostSpeech("Woah, slow down Romeos and Juliet. It has been ONE interaction! Aye these contestants...");
+    });
+  }
+
+  // initial state
+  updateNextButton();
+  updateTriesCounter();
+</script>
+
+</body>
+</html>

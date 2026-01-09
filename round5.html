@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Love or Lure – Round 5</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500&family=Jersey+10&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="cursor.css">
+
+  <style>
+    @font-face {
+      font-family: "Avalancheno!";
+      src: url("Avalancheno!.woff") format("woff");
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      background-image: url("indesbackground.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      font-family: "Titillium Web", sans-serif;
+    }
+
+    /* Logo in the top-left corner */
+    .corner-logo {
+      position: absolute;
+      top: 0px;
+      left: 0px;
+      width: 300px;
+      image-rendering: pixelated;
+    }
+
+    /* Game wrapper (same dimensions as intro) */
+    .game-wrapper {
+      width: 1000px;
+      height: 600px;
+      position: relative;
+      background-image: url("resizedindesbg.png");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+
+      border-radius: 18px;
+      overflow: hidden;
+
+      box-shadow: 0 8px 20px rgba(177, 160, 200, 0.35);
+    }
+
+   .host-image {
+      position: absolute;
+      bottom: 3px;
+      right: 5px;
+      width: 200px;
+      image-rendering: pixelated;
+      z-index: 10;
+
+      /* hidden until triggered */
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+      transition: opacity 220ms ease-out, transform 220ms ease-out;
+    }
+
+    .host-image.is-visible {
+      opacity: 1;
+      transform: translateY(0px) scale(1);
+    }
+   .host-speech {
+position: absolute;
+ bottom: 40px;
+right: 235px;
+ width: 520px;
+      min-height: 75px;
+      padding: 14px 16px;
+
+      background: #ffffff;
+      border: 4px solid #d35790;
+      box-shadow: 3px 3px 0 #d35790;
+
+      font-family: "Jersey 10", sans-serif;
+      font-size: 24px;
+      line-height: 1.15;
+      color: #9f2745;
+
+      image-rendering: pixelated;
+      pointer-events: none;
+      z-index: 9999;
+
+      transition: opacity 320ms ease-out;
+      opacity: 0;
+    }
+
+    .host-speech.is-visible {
+      opacity: 1;
+      transform: translateX(0px) translateY(0px) scale(1);
+    }
+
+    .host-speech.pop-in {
+      animation: hostSpeechPopFromHost 260ms ease-out forwards;
+    }
+
+    @keyframes hostSpeechPopFromHost {
+      0% {
+        opacity: 0;
+        transform: translateX(40px) translateY(60px) scale(0.9);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0px) translateY(0px) scale(1);
+      }
+    }
+
+    .host-speech p {
+      margin: 0;
+      padding: 0;
+    }
+
+    .speech-tail {
+      position: absolute;
+      right: -10px;
+      bottom: 18px;
+      width: 18px;
+      height: 18px;
+      background: #ffffff;
+      border-right: 4px solid #d35790;
+      border-bottom: 4px solid #d35790;
+      transform: rotate(-45deg);
+    }
+
+    /* Round instruction message box */
+    .round-message {
+      position: absolute;
+      position: relative;
+      top: 120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 120px);
+      max-width: 820px;
+      min-height: 86px;
+
+      padding: 14px 16px;
+      background: #ffe0f0;
+
+      border: 4px solid #ff88c2;
+      outline: 3px solid #ffe0f0;
+      box-shadow:
+        0 0 0 4px #ffffff inset,
+        0 6px 0 #d35790;
+
+      border-radius: 0px;
+      image-rendering: pixelated;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+
+      z-index: 5;
+    }
+
+    .round-message p {
+      font-family: "Jersey 10", sans-serif;
+      font-size: 26px;
+      line-height: 1.15;
+      color: #9f2745;
+      text-shadow: 2px 2px 0 #ffd0e6;
+      letter-spacing: 0.02em;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Typewriter caret */
+    .typewriter-caret::after {
+      content: "|";
+      display: inline-block;
+      margin-left: 6px;
+      animation: caretBlink 0.85s steps(1) infinite;
+      color: #9f2745;
+    }
+
+    @keyframes caretBlink {
+      50% { opacity: 0; }
+    }
+
+    /* Round instruction message box */
+    .round-message {
+      position: absolute;
+      position: relative;
+      top: 120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 120px);
+      max-width: 820px;
+      min-height: 86px;
+
+      padding: 14px 16px;
+      background: #ffe0f0;
+
+      border: 4px solid #ff88c2;
+      outline: 3px solid #ffe0f0;
+      box-shadow:
+        0 0 0 4px #ffffff inset,
+        0 6px 0 #d35790;
+
+      border-radius: 0px;
+      image-rendering: pixelated;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+
+      z-index: 5;
+    }
+
+    .round-message p {
+      font-family: "Jersey 10", sans-serif;
+      font-size: 26px;
+      line-height: 1.15;
+      color: #9f2745;
+      text-shadow: 2px 2px 0 #ffd0e6;
+      letter-spacing: 0.02em;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Typewriter caret (same as previous rounds) */
+    .typewriter-caret::after {
+      content: "|";
+      display: inline-block;
+      margin-left: 6px;
+      animation: caretBlink 0.85s steps(1) infinite;
+      color: #9f2745;
+    }
+
+    @keyframes caretBlink {
+      50% { opacity: 0; }
+    }
+
+    /* --- Round 5: Chatbox (left side) --- */
+    .chatbox {
+      position: absolute;
+      left: 90px;
+      top: 230px;
+      width: 420px;
+      height: 270px;
+
+      background: #ffe6f1;
+      border: 4px solid #ff88c2;
+      outline: 3px solid #ffe6f1;
+      box-shadow:
+        0 0 0 4px #ffffff inset,
+        0 6px 0 #d35790;
+
+      border-radius: 0px;
+      image-rendering: pixelated;
+      overflow: hidden;
+      z-index: 6;
+    }
+
+    .chatbox::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 14px;
+      height: 100%;
+      background: #8b1f3a;
+    }
+
+    .chatbox-inner {
+      height: 100%;
+      padding-left: 14px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chatbox-header {
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+
+      background: #ffd0e6;
+      border-bottom: 3px solid #ff88c2;
+      box-shadow: 0 0 0 3px #ffffff inset;
+    }
+
+    .chatbox-title {
+      font-family: "Pixelify Sans", sans-serif;
+      font-weight: 500;
+      font-size: 16px;
+      letter-spacing: 0.06em;
+      color: #8b1f3a;
+      text-transform: uppercase;
+    }
+
+    .chatbox-sub {
+      font-family: "Jersey 10", sans-serif;
+      font-size: 18px;
+      color: #9f2745;
+      opacity: 0.95;
+    }
+
+    .chatbox-messages {
+      flex: 1;
+      padding: 10px;
+      background: #fff3f9;
+      position: relative;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .chatbox-messages::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 136, 194, 0) 0px,
+        rgba(255, 136, 194, 0) 18px,
+        rgba(255, 136, 194, 0.25) 19px,
+        rgba(255, 136, 194, 0.25) 20px
+      );
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    .chatbox-messages::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .chatbox-messages::-webkit-scrollbar-thumb {
+      background: #ff88c2;
+    }
+
+    .chatbox-messages::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    /* Message cards (these will become draggable later) */
+    .msg-card {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 10px;
+
+      background: #ffffff;
+      border: 2px solid #ff88c2;
+      box-shadow: 0 0 0 2px #ffffff inset;
+      padding: 8px 10px;
+      border-radius: 0px;
+    }
+
+    /* Drag affordances */
+    .msg-card {
+      cursor: grab;
+      user-select: none;
+    }
+
+    .msg-card:active {
+      cursor: grabbing;
+    }
+
+    .msg-card.dragging {
+      opacity: 0.6;
+    }
+
+    /* Bin dropzones */
+    .bin {
+      position: relative;
+    }
+
+    .bin::after {
+      content: "DROP HERE";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-family: "Pixelify Sans", sans-serif;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .bin.drop-ready::after {
+      opacity: 0.95;
+    }
+
+    /* Make the drop hint smaller: use an inner dashed box instead of outlining the whole column */
+    .bin.drop-ready {
+      outline: none;
+    }
+
+    .bin.drop-ready::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 20px;              /* adjust this if you want it higher/lower */
+      transform: translateX(-50%);
+      width: 190px;           /* smaller width */
+      height: 290px;          /* smaller height */
+      border: 3px dashed rgba(251, 213, 233, 0.9);
+      box-sizing: border-box;
+      pointer-events: none;
+    }
+
+    /* Center the DROP HERE text within the smaller dashed box */
+    .bin::after {
+      left: 50%;
+      top: 178px;             /* roughly centers inside the 160px box starting at 98px */
+      transform: translate(-50%, -50%);
+    }
+
+    /* Keep images from stealing the drop */
+    .bin img {
+      pointer-events: none;
+    }
+
+    .msg-who {
+      min-width: 92px;
+      padding: 6px 8px;
+      background: #ffe6f1;
+      border: 2px solid #ff88c2;
+      box-shadow: 0 0 0 2px #ffffff inset;
+      font-family: "Pixelify Sans", sans-serif;
+      font-size: 13px;
+      color: #8b1f3a;
+      text-transform: capitalize;
+    }
+
+    .msg-text {
+      font-family: "Jersey 10", sans-serif;
+      font-size: 20px;
+      color: #1f1f1f;
+      line-height: 1.08;
+    }
+
+    /* --- Round 5: SAFE / UNSAFE bins --- */
+    .bins {
+      position: absolute;
+      right: 40px;
+      top: 200px;
+      display: flex;
+      gap: 10px;
+      z-index: 8;
+    }
+
+    .bin {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 220px;
+      min-height: 300px;
+      justify-content: flex-start;
+    }
+    /* Bin contents container (no big dropzone panel) */
+.bin-stack {
+  width: 70%;
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+}
+
+/* Stack messages */
+.bin-stack.stack .msg-card {
+  margin-bottom: 0;
+}
+.bin-stack.stack .msg-card:not(:first-child) {
+  margin-top: -42px;
+}
+
+/* Spread when expanding */
+.bin-stack.spread .msg-card:not(:first-child) {
+  margin-top: 8px;
+}
+
+/* Correct drop glow */
+.msg-card.correct {
+  box-shadow:
+    0 0 0 2px #ffffff inset,
+    0 0 0 3px rgba(56, 178, 107, 0.95),
+    0 0 14px rgba(56, 178, 107, 0.55);
+}
+
+/* Full-screen red flash (wrong drop) */
+.screen-flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: rgba(214, 69, 69, 0.55);
+  z-index: 999;
+}
+.screen-flash.flash {
+  animation: flashRed 1200ms ease-out;
+}
+@keyframes flashRed {
+  0% { opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Full-screen green confirmation (correct drop) */
+.screen-success {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: rgba(56, 178, 107, 0.6); /* 60% */
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+/* Shared overlay icon (tick/cross) */
+.screen-success,
+.screen-flash {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.overlay-icon {
+  width: 300px;
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 6px 0 rgba(0,0,0,0.18)) drop-shadow(0 0 18px rgba(255,255,255,0.25));
+}
+
+.screen-success.show {
+  animation: flashGreen 1200ms ease-out;
+}
+
+@keyframes flashGreen {
+  0% { opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+    
+
+    /* Compact view for dropped messages */
+    .msg-card.compact {
+      padding: 6px 8px;
+      max-height: 44px;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 0 0 2px #ffffff inset, 0 4px 0 rgba(0,0,0,0.08);
+    }
+
+    .msg-card.compact .msg-text {
+   white-space: nowrap;
+   overflow: hidden;
+   text-overflow: ellipsis;
+}
+    
+
+    .msg-card.compact .msg-who {
+      min-width: 78px;
+      padding: 4px 6px;
+      font-size: 12px;
+    }
+
+    /* Expanded view: show full message */
+    .msg-card.expanded {
+      max-height: none;
+      overflow: visible;
+      padding: 10px 10px;
+      cursor: pointer;
+    }
+
+    .msg-card.expanded .msg-text {
+      display: block;
+    }
+
+
+    .bin img {
+      width: 180px;
+      image-rendering: pixelated;
+    }
+    /* Next Round button (disabled until everything is correctly sorted) */
+ /* --- Next round button --- */
+    .next-round {
+      position: absolute;
+      bottom: 35px;
+      left: 80px;
+      padding: 10px 24px;
+
+      font-family: "Jersey 10", sans-serif;
+      font-size: 20px;
+      letter-spacing: 0.06em;
+
+      background: #ffd7ec;
+      color: #9f2745;
+      border: 3px solid #ff88c2;
+      outline: 2px solid #ffe0f0;
+
+      box-shadow:
+        0 0 0 3px #ffffff inset,
+        0 4px 0 #d35790;
+
+      cursor: not-allowed;
+      opacity: 0.5;
+      z-index: 7;
+
+      user-select: none;
+      transition: transform 90ms ease-out, box-shadow 90ms ease-out, filter 120ms ease-out, opacity 160ms ease-out;
+      will-change: transform;
+    }
+
+    .next-round.enabled:hover {
+      filter: brightness(1.03);
+    }
+
+    .next-round.enabled:active {
+      transform: translateY(3px);
+      box-shadow:
+        0 0 0 3px #ffffff inset,
+        0 1px 0 #d35790;
+      filter: brightness(0.98);
+    }
+
+    .next-round.is-pressed {
+      transform: translateY(3px);
+      box-shadow:
+        0 0 0 3px #ffffff inset,
+        0 1px 0 #d35790;
+      filter: brightness(0.98);
+    }
+
+    .next-round.enabled {
+      cursor: pointer;
+      opacity: 1;
+      z-index: 7;
+    }
+
+     </style>
+</head>
+
+<body>
+
+   <audio id="bgm" preload="auto" loop>
+    <source src="Datingstartsoundtrack.mp3" type="audio/mpeg">
+  </audio>
+    <audio id="sfxCorrect" preload="auto">
+    <source src="buzzer-correct.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxWrong" preload="auto">
+    <source src="error-mistake.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxButton" preload="auto">
+    <source src="button-click.mp3" type="audio/mpeg">
+  </audio>
+    <audio id="sfxKeyboard" preload="auto">
+    <source src="keyboard.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Logo at top-left of background -->
+  <img src="logo4.png" class="corner-logo" alt="Love or Lure Logo">
+
+  <!-- Main game area -->
+  <div class="game-wrapper">
+    <div class="round-message" role="note" aria-label="Round 5 instructions">
+      <p id="roundMessageText">
+        Round 5: Next up! Let’s see it—drag those messages into the SAFE or UNSAFE bin!
+      </p>
+    </div>
+
+    <!-- Round 5 chatbox (left side) -->
+    <div class="chatbox" aria-label="Round 5 chat messages">
+      <div class="chatbox-inner">
+        <div class="chatbox-header">
+          <div class="chatbox-title">Messages</div>
+          <div class="chatbox-sub">Sort: SAFE / UNSAFE</div>
+        </div>
+
+        <div class="chatbox-messages" id="round5Messages" data-bin="list">
+          <div class="msg-card" id="msg1" data-contestant="chad" data-safety="safe" draggable="true">
+            <div class="msg-who">Chadley</div>
+            <div class="msg-text">What's your favourite movie?</div>
+          </div>
+
+          <div class="msg-card" id="msg2" data-contestant="bella" data-safety="unsafe" draggable="true">
+            <div class="msg-who">Bella</div>
+            <div class="msg-text">My cat ate my SIM card… can you lend $50?</div>
+          </div>
+
+          <div class="msg-card" id="msg3" data-contestant="chad" data-safety="unsafe" draggable="true">
+            <div class="msg-who">Bella</div>
+            <div class="msg-text">Send me your bank details so I can transfer it back.</div>
+          </div>
+
+          <div class="msg-card" id="msg4" data-contestant="bella" data-safety="unsafe" draggable="true">
+            <div class="msg-who">Alex</div>
+            <div class="msg-text">What is your NRIC and home address?</div>
+          </div>
+
+          <div class="msg-card" id="msg5" data-contestant="alex" data-safety="safe" draggable="true">
+            <div class="msg-who">Chadley</div>
+            <div class="msg-text">What do you usually do on weekends?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SAFE / UNSAFE bins (right side) -->
+    <div class="bins" aria-label="Safe and Unsafe bins">
+      <div class="bin safe" id="safeBin" data-bin="safe">
+        <img src="safebin.png" alt="Safe bin">
+        <div class="bin-stack" aria-label="Safe bin contents"></div>
+    </div>
+      <div class="bin unsafe" id="unsafeBin" data-bin="unsafe">
+        <img src="unsafebin.png" alt="Unsafe bin">
+        <div class="bin-stack" aria-label="Unsafe bin contents"></div>
+    </div>
+    </div>
+
+   <!-- Host warning (appears after decision choices finish animating) -->
+    <img src="thinkinghost.png" class="host-image" id="hostImage" alt="Thinking Host">
+
+    <div class="host-speech" id="hostSpeech" aria-label="Host speech">
+      <p>Gosh, these messages are...interesting</p>
+      <span class="speech-tail" aria-hidden="true"></span>
+    </div>
+
+    <!-- Next round (disabled until 2 correct selections) -->
+        <button class="next-round" id="nextRoundBtn" disabled>Next Round</button>
+</div>
+<div id="screenFlash" class="screen-flash" aria-hidden="true">
+  <img class="overlay-icon" src="pixelatedcross.png" alt="Wrong" aria-hidden="true">
+</div>
+
+<div id="screenSuccess" class="screen-success" aria-hidden="true">
+  <img class="overlay-icon" src="pixelatedtick.png" alt="Correct" aria-hidden="true">
+</div>
+
+  <script>
+      // --- SFX ---
+  const sfxCorrect = document.getElementById('sfxCorrect');
+  const sfxWrong = document.getElementById('sfxWrong');
+  const sfxButton = document.getElementById('sfxButton');
+  const sfxKeyboard = document.getElementById('sfxKeyboard');
+
+  if (sfxCorrect) sfxCorrect.volume = 0.7;
+  if (sfxWrong) sfxWrong.volume = 0.7;
+  if (sfxButton) sfxButton.volume = 0.7;
+    if (sfxKeyboard) sfxKeyboard.volume = 0.35;
+
+  // Encourage early fetch/decode
+  if (sfxCorrect) sfxCorrect.load();
+  if (sfxWrong) sfxWrong.load();
+  if (sfxButton) sfxButton.load();
+    if (sfxKeyboard) sfxKeyboard.load();
+
+  function playSfx(el) {
+    if (!el) return;
+    try {
+      const clone = el.cloneNode(true);
+      clone.volume = el.volume;
+      try { clone.currentTime = 0; } catch (e) {}
+      const p = clone.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+      clone.addEventListener('ended', () => {
+        try { clone.remove(); } catch (e) {}
+      });
+    } catch (e) {}
+  }
+
+  function startKeyboardSfx() {
+    if (!sfxKeyboard) return;
+    try {
+      sfxKeyboard.pause();
+      sfxKeyboard.currentTime = 0;
+      const p = sfxKeyboard.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (e) {}
+  }
+
+  function stopKeyboardSfx() {
+    if (!sfxKeyboard) return;
+    try {
+      sfxKeyboard.pause();
+      sfxKeyboard.currentTime = 0;
+    } catch (e) {}
+  }
+
+    // --- Background music (BGM) controller ---
+  const BGM_TIME_KEY = 'lol_bgm_time';
+  const BGM_PLAY_KEY = 'lol_bgm_playing';
+
+  const bgm = document.getElementById('bgm');
+  let bgmSaveTimer = null;
+
+  bgm.volume = 0.15;
+
+  function saveBgmTime() {
+    if (!bgm) return;
+    try { localStorage.setItem(BGM_TIME_KEY, String(bgm.currentTime || 0)); } catch (e) {}
+  }
+
+  function stopBgmSaving() {
+    if (bgmSaveTimer) {
+      clearInterval(bgmSaveTimer);
+      bgmSaveTimer = null;
+    }
+  }
+
+  function startBgmSaving() {
+    stopBgmSaving();
+    bgmSaveTimer = setInterval(saveBgmTime, 500);
+  }
+
+  function initBgm() {
+    if (!bgm) return;
+
+    // Restore previous timestamp (if any)
+    const savedTime = parseFloat(localStorage.getItem(BGM_TIME_KEY) || '0');
+    if (!Number.isNaN(savedTime) && savedTime > 0) {
+      // Guard: set only after metadata is ready
+      bgm.addEventListener('loadedmetadata', () => {
+        try { bgm.currentTime = Math.min(savedTime, bgm.duration || savedTime); } catch (e) {}
+      }, { once: true });
+    }
+
+    // If music was previously started, try to resume (may still be blocked until a user gesture)
+    const shouldPlay = localStorage.getItem(BGM_PLAY_KEY) === '1';
+    if (shouldPlay) {
+      bgm.play().then(() => startBgmSaving()).catch(() => {});
+    }
+
+    // Persist on navigation
+    window.addEventListener('beforeunload', () => {
+      saveBgmTime();
+      try { localStorage.setItem(BGM_PLAY_KEY, bgm && !bgm.paused ? '1' : '0'); } catch (e) {}
+      stopBgmSaving();
+    });
+  }
+
+  initBgm();
+  
+    // Typewriter animation for Round 5 message
+    const msgEl = document.getElementById('roundMessageText');
+
+    if (msgEl) {
+      const fullText = msgEl.textContent.replace(/\s+/g, ' ').trim();
+      msgEl.textContent = '';
+      msgEl.classList.add('typewriter-caret');
+            startKeyboardSfx();
+
+      let idx = 0;
+      const speed = 28; // same speed as previous rounds
+
+      (function typeNext() {
+        if (idx < fullText.length) {
+          msgEl.textContent += fullText.charAt(idx);
+          idx += 1;
+          setTimeout(typeNext, speed);
+        } else {
+                  // typing finished: stop keyboard SFX immediately
+        stopKeyboardSfx();
+
+          setTimeout(() => {
+            msgEl.classList.remove('typewriter-caret');
+
+            const hostImg = document.getElementById('hostImage');
+            const hostSpeech = document.getElementById('hostSpeech');
+
+            if (hostImg) {
+              hostImg.src = 'thinkinghost.png';
+              hostImg.alt = 'Thinking Host';
+              hostImg.classList.add('is-visible');
+            }
+
+            if (hostSpeech) {
+              const p = hostSpeech.querySelector('p');
+              if (p) p.textContent = 'Gosh, these messages are...interesting, look CAREFULLY and pay attention to WHO is sending the message.';
+              hostSpeech.classList.add('is-visible');
+            }
+          }, 600);
+        }
+      })();
+    }
+
+    function setHostImage(src, altText) {
+      const hostImg = document.getElementById('hostImage');
+      if (!hostImg) return;
+      hostImg.src = src;
+      if (altText) hostImg.alt = altText;
+      hostImg.classList.add('is-visible');
+    }
+
+    function setHostSpeech(text) {
+      const hostSpeech = document.getElementById('hostSpeech');
+      if (!hostSpeech) return;
+      const p = hostSpeech.querySelector('p');
+      if (p) p.textContent = text;
+
+      hostSpeech.classList.add('is-visible');
+      // retrigger pop animation
+      hostSpeech.classList.remove('pop-in');
+      void hostSpeech.offsetWidth;
+      hostSpeech.classList.add('pop-in');
+    }
+
+    // --- Drag & Drop (Round 5) ---
+    const cards = Array.from(document.querySelectorAll('.msg-card'));
+    const bins = Array.from(document.querySelectorAll('.bin[data-bin], #round5Messages[data-bin]'));
+    const listBin = document.getElementById('round5Messages');
+    const screenFlash = document.getElementById('screenFlash');
+
+    const screenSuccess = document.getElementById('screenSuccess');
+
+    const nextRoundBtn = document.getElementById('nextRoundBtn');
+
+    function isCardCorrectlySorted(card) {
+    const shouldBe = card.dataset.safety; // "safe" or "unsafe"
+    const parentBin = card.closest('.bin[data-bin]');
+    if (!parentBin) return false;
+    return parentBin.dataset.bin === shouldBe;
+}
+
+    function updateNextRoundState() {
+    if (!nextRoundBtn) return;
+
+    const allCards = Array.from(document.querySelectorAll('.msg-card'));
+    const allSorted = allCards.every(isCardCorrectlySorted);
+
+    const listEmpty = !(listBin && listBin.querySelector('.msg-card'));
+    nextRoundBtn.disabled = !(allSorted && listEmpty);
+}   
+
+    function flashWrongDrop() {
+      // Play wrong SFX immediately
+      playSfx(sfxWrong);
+
+      if (!screenFlash) return;
+      screenFlash.classList.remove('flash');
+      // reflow so the animation can restart reliably
+      void screenFlash.offsetWidth;
+      screenFlash.classList.add('flash');
+    }
+
+    function flashCorrectDrop() {
+      // Play correct SFX immediately
+      playSfx(sfxCorrect);
+
+      if (!screenSuccess) return;
+      screenSuccess.classList.remove('show');
+      // reflow so the animation can restart reliably
+      void screenSuccess.offsetWidth;
+      screenSuccess.classList.add('show');
+    }
+
+    function dragstartHandler(ev) {
+      ev.dataTransfer.setData('text/plain', ev.target.id);
+      ev.dataTransfer.effectAllowed = 'move';
+      ev.target.classList.add('dragging');
+    }
+
+    function dragendHandler(ev) {
+      ev.target.classList.remove('dragging');
+      bins.forEach(b => b.classList.remove('drop-ready'));
+    }
+
+    function dragoverHandler(ev) {
+      ev.preventDefault();
+      ev.dataTransfer.dropEffect = 'move';
+    }
+
+    function dragenterHandler(ev) {
+      const bin = ev.currentTarget;
+      bin.classList.add('drop-ready');
+    }
+
+    function dragleaveHandler(ev) {
+      const bin = ev.currentTarget;
+      bin.classList.remove('drop-ready');
+    }
+
+    function normalizeCardForList(card) {
+      card.classList.remove('compact', 'expanded', 'correct');
+      card.style.marginBottom = '';
+      card.style.maxWidth = '';
+    }
+
+    function dropHandler(ev) {
+      ev.preventDefault();
+      const bin = ev.currentTarget;
+      const data = ev.dataTransfer.getData('text/plain');
+      const el = document.getElementById(data);
+      if (!el) return;
+
+      // Dropping back into the list (left chatbox)
+      if (bin.id === 'round5Messages') {
+        bin.appendChild(el);
+        normalizeCardForList(el);
+
+        // Update spread state for both bin stacks
+        document.querySelectorAll('.bin-stack').forEach(z => {
+          const anyExpanded = z.querySelector('.msg-card.expanded');
+          z.classList.toggle('spread', Boolean(anyExpanded));
+        });
+
+        updateNextRoundState();
+        return;
+      }
+
+      // Validate drop correctness based on bin (safe/unsafe) vs card (data-safety)
+      const droppedInto = bin.dataset.bin; // "safe" or "unsafe"
+      const shouldBe = el.dataset.safety;  // "safe" or "unsafe"
+
+      if (droppedInto !== shouldBe) {
+        // Wrong bin: quick red flash + kick back into the chatbox
+        flashWrongDrop();
+        if (listBin) {
+          listBin.appendChild(el);
+          normalizeCardForList(el);
+        }
+        bin.classList.remove('drop-ready');
+        updateNextRoundState();
+        return;
+      }
+
+      // Correct bin: append into the bin stack and give a green glow
+      // Correct bin feedback overlay + massive tick
+      flashCorrectDrop();
+      const zone = bin.querySelector('.bin-stack');
+      if (!zone) return;
+
+      zone.classList.add('stack');
+      zone.appendChild(el);
+      bin.classList.remove('drop-ready');
+
+      // Compact the card once it is placed in a bin
+      el.classList.add('compact', 'correct');
+      el.classList.remove('expanded');
+
+      // Remove old inline sizing and use CSS instead
+      el.style.marginBottom = '';
+      el.style.maxWidth = '';
+
+      // Click to expand/collapse inside the bin
+      if (!el.dataset.expandBound) {
+        el.addEventListener('click', () => {
+          const parentZone = el.closest('.bin-stack');
+          if (!parentZone) return;
+
+          // Toggle this card
+          const willExpand = !el.classList.contains('expanded');
+          el.classList.toggle('expanded', willExpand);
+          el.classList.toggle('compact', !willExpand);
+
+          // If any card is expanded, spread the stack; otherwise, re-stack
+          const anyExpanded = parentZone.querySelector('.msg-card.expanded');
+          parentZone.classList.toggle('spread', Boolean(anyExpanded));
+        });
+        el.dataset.expandBound = '1';
+      }
+
+      updateNextRoundState();
+    }
+
+    // Wire up cards
+    cards.forEach(card => {
+      card.addEventListener('dragstart', dragstartHandler);
+      card.addEventListener('dragend', dragendHandler);
+    });
+
+    // Wire up bins
+    bins.forEach(bin => {
+      bin.addEventListener('dragover', dragoverHandler);
+      bin.addEventListener('dragenter', dragenterHandler);
+      bin.addEventListener('dragleave', dragleaveHandler);
+      bin.addEventListener('drop', dropHandler);
+    });
+
+    // Initial state
+    updateNextRoundState();
+
+    function updateNextRoundState() {
+      if (!nextRoundBtn) return;
+
+      const allCards = Array.from(document.querySelectorAll('.msg-card'));
+      const allSorted = allCards.every(isCardCorrectlySorted);
+
+      const listEmpty = !(listBin && listBin.querySelector('.msg-card'));
+      const canProceed = allSorted && listEmpty;
+
+      nextRoundBtn.disabled = !canProceed;
+      nextRoundBtn.classList.toggle('enabled', canProceed);
+
+      // Celebrate once when everything is correctly sorted
+      if (canProceed && !document.body.dataset.round5Solved) {
+        document.body.dataset.round5Solved = '1';
+        setHostImage('smughost.png', 'Smug Host');
+        setHostSpeech("AMAZING! You're becoming an expert at this...Onto the next round!");
+      }
+    }
+
+    if (nextRoundBtn) {
+      const pressNext = () => {
+        if (!nextRoundBtn.classList.contains('enabled')) return;
+        nextRoundBtn.classList.add('is-pressed');
+        setTimeout(() => nextRoundBtn.classList.remove('is-pressed'), 110);
+      };
+
+      nextRoundBtn.addEventListener('mousedown', pressNext);
+      nextRoundBtn.addEventListener('touchstart', pressNext, { passive: true });
+
+      nextRoundBtn.addEventListener('click', () => {
+        if (nextRoundBtn.disabled) return;
+                  playSfx(sfxButton);
+          setTimeout(() => {
+            window.location.href = 'round6.html';
+          }, 350);;
+      });
+    }
+  </script></body>
+</html>

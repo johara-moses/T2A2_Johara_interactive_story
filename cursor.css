@@ -1,0 +1,62 @@
+
+
+/* Global pixel cursor for Love or Lure
+   Use multiple fallbacks because browsers can be picky about formats/caching. */
+:root {
+  --lol-cursor: url("pink-cursor.png") 16 16,
+                url("pink-cursor.jpg") 16 16,
+                auto;
+}
+
+* {
+  cursor: var(--lol-cursor);
+}
+
+/* Preserve text caret for inputs */
+input,
+textarea {
+  cursor: text;
+}
+
+/* Ensure interactive elements do not override back to default on hover/active */
+button,
+.choice-btn,
+.send-btn,
+.next-btn,
+a,
+[role="button"],
+label,
+select,
+summary {
+  cursor: var(--lol-cursor);
+}
+
+button:hover,
+.choice-btn:hover,
+.send-btn:hover,
+.next-btn:hover,
+a:hover,
+[role="button"]:hover,
+label:hover,
+select:hover,
+summary:hover,
+button:active,
+.choice-btn:active,
+.send-btn:active,
+.next-btn:active,
+a:active,
+[role="button"]:active,
+label:active,
+select:active,
+summary:active,
+button:focus,
+.choice-btn:focus,
+.send-btn:focus,
+.next-btn:focus,
+a:focus,
+[role="button"]:focus,
+label:focus,
+select:focus,
+summary:focus {
+  cursor: var(--lol-cursor);
+}

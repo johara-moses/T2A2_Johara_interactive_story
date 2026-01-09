@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Love or Lure – Round 6</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500&family=Jersey+10&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="cursor.css">
+
+  <style>
+    @font-face {
+      font-family: "Avalancheno!";
+      src: url("Avalancheno!.woff") format("woff");
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      background-image: url("indesbackground.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      font-family: "Titillium Web", sans-serif;
+    }
+
+    /* Logo in the top-left corner */
+    .corner-logo {
+      position: absolute;
+      top: 0px;
+      left: 0px;
+      width: 300px;
+      image-rendering: pixelated;
+    }
+
+    /* Game wrapper (same dimensions as intro) */
+    .game-wrapper {
+      width: 1000px;
+      height: 600px;
+      position: relative;
+      background-image: url("resizedindesbg.png");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+
+      border-radius: 18px;
+      overflow: hidden;
+
+      box-shadow: 0 8px 20px rgba(177, 160, 200, 0.35);
+    }
+
+   .host-image {
+      position: absolute;
+      bottom: 3px;
+      right: 5px;
+      width: 200px;
+      image-rendering: pixelated;
+      z-index: 20;
+      pointer-events: none;
+
+      /* hidden until triggered */
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+      transition: opacity 220ms ease-out, transform 220ms ease-out;
+    }
+
+    .host-image.is-visible {
+      opacity: 1;
+      transform: translateY(0px) scale(1);
+    }
+
+   .host-speech {
+position: absolute;
+ bottom: 40px;
+right: 235px;
+ width: 520px;
+      min-height: 75px;
+      padding: 14px 16px;
+
+      background: #ffffff;
+      border: 4px solid #d35790;
+      box-shadow: 3px 3px 0 #d35790;
+
+      font-family: "Jersey 10", sans-serif;
+      font-size: 24px;
+      line-height: 1.15;
+      color: #9f2745;
+
+      image-rendering: pixelated;
+      pointer-events: none;
+      z-index: 9999;
+
+      transition: opacity 320ms ease-out;
+      opacity: 0;
+    }
+
+    .host-speech.is-visible {
+      opacity: 1;
+      transform: translateX(0px) translateY(0px) scale(1);
+    }
+
+    .host-speech.is-hidden {
+  opacity: 0;
+}
+
+    .host-speech.pop-in {
+      /* Do not use `forwards`, so opacity can be controlled by classes after the animation */
+      animation: hostSpeechPopFromHost 260ms ease-out;
+    }
+
+    @keyframes hostSpeechPopFromHost {
+      0% {
+        opacity: 0;
+        transform: translateX(40px) translateY(60px) scale(0.9);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0px) translateY(0px) scale(1);
+      }
+    }
+
+    .host-speech p {
+      margin: 0;
+      padding: 0;
+    }
+
+    .speech-tail {
+      position: absolute;
+      right: -10px;
+      bottom: 18px;
+      width: 18px;
+      height: 18px;
+      background: #ffffff;
+      border-right: 4px solid #d35790;
+      border-bottom: 4px solid #d35790;
+      transform: rotate(-45deg);
+    }
+
+
+    /* Round instruction message box */
+    .round-message {
+      position: absolute;
+      position: relative;
+      top: 120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 120px);
+      max-width: 820px;
+      min-height: 86px;
+
+      padding: 14px 16px;
+      background: #ffe0f0;
+
+      border: 4px solid #ff88c2;
+      outline: 3px solid #ffe0f0;
+      box-shadow:
+        0 0 0 4px #ffffff inset,
+        0 6px 0 #d35790;
+
+      border-radius: 0px;
+      image-rendering: pixelated;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+
+      z-index: 5;
+    }
+
+    .round-message p {
+      font-family: "Jersey 10", sans-serif;
+      font-size: 26px;
+      line-height: 1.15;
+      color: #9f2745;
+      text-shadow: 2px 2px 0 #ffd0e6;
+      letter-spacing: 0.02em;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Typewriter caret (same as previous rounds) */
+    .typewriter-caret::after {
+      content: "|";
+      display: inline-block;
+      margin-left: 6px;
+      animation: caretBlink 0.85s steps(1) infinite;
+      color: #9f2745;
+    }
+
+    @keyframes caretBlink {
+      50% { opacity: 0; }
+    }
+
+   /* --- Next round button --- */
+    .next-round {
+      position: absolute;
+      bottom: 35px;
+      left: 80px;
+      padding: 10px 24px;
+
+      font-family: "Jersey 10", sans-serif;
+      font-size: 20px;
+      letter-spacing: 0.06em;
+
+      background: #ffd7ec;
+      color: #9f2745;
+      border: 3px solid #ff88c2;
+      outline: 2px solid #ffe0f0;
+
+      box-shadow:
+        0 0 0 3px #ffffff inset,
+        0 4px 0 #d35790;
+
+      cursor: not-allowed;
+      opacity: 0.5;
+      z-index: 7;
+    }
+
+    .next-round.enabled {
+      cursor: pointer;
+      opacity: 1;
+      z-index: 7;
+    }
+
+/* --- Round 6 cards layout --- */
+.cards-container {
+  position: absolute;
+  left: 50%;
+  top: 240px;
+  transform: translateX(-50%);
+  width: calc(100% - 120px);
+  max-width: 820px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  z-index: 12;
+}
+
+.profile-card {
+  position: relative;
+  background: rgba(255, 224, 240, 0.92);
+  border: 4px solid #ff88c2;
+  outline: 3px solid rgba(255, 224, 240, 0.92);
+  box-shadow: 0 0 0 4px #ffffff inset, 0 6px 0 #d35790;
+  padding: 10px;
+  overflow: hidden;
+  image-rendering: pixelated;
+}
+
+.profile-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255,255,255,0.06) 0,
+    rgba(255,255,255,0.06) 6px,
+    rgba(255,255,255,0.02) 6px,
+    rgba(255,255,255,0.02) 12px
+  );
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.profile-card-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.profile-name {
+  font-family: "Jersey 10", sans-serif;
+  font-size: 22px;
+  line-height: 1;
+  color: #9f2745;
+  text-shadow: 2px 2px 0 #ffd0e6;
+}
+
+.voice-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: linear-gradient(
+    90deg,
+    #7d0f1c 0%,
+    #d11a2f 25%,
+    #ff3b5f 50%,
+    #d11a2f 75%,
+    #7d0f1c 100%
+  );
+  background-size: 260% 260%;
+  animation: playBtnRedFlow 1.4s linear infinite;
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 2px #ff88c2, 0 4px 0 #d35790;
+  font-family: "Pixelify Sans", sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  cursor: pointer;
+  border-radius: 0px;
+}
+
+.voice-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 2px #ff88c2, 0 2px 0 #d35790;
+  filter: brightness(0.95);
+}
+@keyframes playBtnRedFlow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+
+.voice-pill {
+  display: inline-block;
+  padding: 2px 6px;
+  border: 2px solid rgba(255,255,255,0.75);
+  background: rgba(255,255,255,0.25);
+  font-size: 10px;
+}
+
+
+.statement {
+  position: relative;
+  z-index: 1;
+  margin-top: 6px;
+  padding: 10px;
+  border: 3px solid rgba(255, 136, 194, 0.7);
+  background: rgba(255,255,255,0.55);
+  font-family: "Pixelify Sans", sans-serif;
+  font-size: 15px;
+  line-height: 1.25;
+  color: #6b1730;
+  min-height: 80px; 
+}
+
+.statement .label {
+  display: inline-block;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  color: #8b2040;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.statement .text{
+  line-height: 1.25;
+  height: calc(1.25em * 3);
+  overflow: hidden;
+}
+
+@supports (line-clamp: 3){
+  .statement .text{
+    display: box;
+    box-orient: vertical;
+    line-clamp: 3;
+    height: auto;
+  }
+}
+
+.judge {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.judge-btn {
+  padding: 6px 6px;
+  background: #ffd0e6;
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 2px #ff88c2, 0 4px 0 #d35790;
+  font-family: "Pixelify Sans", sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7a1630;
+  cursor: pointer;
+  border-radius: 0;
+}
+
+.judge-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 2px #ff88c2, 0 2px 0 #d35790;
+}
+
+/* Simple feedback overlay */
+.profile-card.judged.correct::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(40, 199, 111, 0.22);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.profile-card.judged.wrong::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 0, 70, 0.28);
+  pointer-events: none;
+  z-index: 2;
+}
+
+
+/* Tick / Cross overlay icons (match other rounds) */
+.overlay-icon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 150px;
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 6px 0 rgba(0,0,0,0.18)) drop-shadow(0 0 18px rgba(255,255,255,0.25));
+  display: none;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.profile-card.judged.correct .overlay-icon.tick { display: block; }
+.profile-card.judged.wrong .overlay-icon.cross { display: block; }
+
+@media (max-width: 980px) {
+  .cards-container {
+    grid-template-columns: 1fr;
+    top: 210px;
+    max-width: 520px;
+  }
+  .portrait { height: 160px; }
+}
+  </style>
+</head>
+
+<body>
+
+  <audio id="bgm" preload="auto" loop>
+    <source src="Datingstartsoundtrack.mp3" type="audio/mpeg">
+  </audio>
+    <audio id="sfxCorrect" preload="auto">
+    <source src="buzzer-correct.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxWrong" preload="auto">
+    <source src="error-mistake.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxButton" preload="auto">
+    <source src="button-click.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxKeyboard" preload="auto">
+    <source src="keyboard.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Logo at top-left of background -->
+  <img src="logo4.png" class="corner-logo" alt="Love or Lure Logo">
+
+  <!-- Main game area -->
+  <div class="game-wrapper">
+    <div class="round-message" role="note" aria-label="Round 6 instructions">
+      <p id="roundMessageText">
+        Round 6: It's time for the final voice reveal! Tap PLAY to hear each voice and determine if they are human or AI.
+      </p>
+    </div>
+
+    <!-- Round 6 voice + lie detector cards -->
+    <div class="cards-container" aria-label="Round 6 contestants">
+      <!-- Chadley (expected answer: TRUE) -->
+      <div class="profile-card" data-contestant="chadley" data-expected="true">
+        <div class="profile-card-header">
+          <div class="profile-name">Chadley</div>
+          <button class="voice-btn" type="button" data-action="play">
+            <span class="voice-pill">PLAY</span>
+            <span>Voice</span>
+          </button>
+        </div>
+
+        <div class="statement">
+          <div class="label">Statement</div>
+          <div class="text">"Honestly, AI can generate voices too, but I hope you can hear that I'm real."</div>
+        </div>
+
+        <div class="judge" aria-label="Judge Chadley statement">
+          <button type="button" class="judge-btn" data-answer="true">Human</button>
+          <button type="button" class="judge-btn" data-answer="false">AI</button>
+        </div>
+
+        <img class="overlay-icon tick" src="pixelatedtick.png" alt="Correct">
+        <img class="overlay-icon cross" src="pixelatedcross.png" alt="Wrong">
+
+        <audio preload="auto" data-audio>
+          <source src="chad-voice.wav" type="audio/mpeg">
+        </audio>
+      </div>
+
+      <!-- Bella (expected answer: FALSE) -->
+      <div class="profile-card" data-contestant="bella" data-expected="false">
+        <div class="profile-card-header">
+          <div class="profile-name">Bella</div>
+          <button class="voice-btn" type="button" data-action="play">
+            <span class="voice-pill">PLAY</span>
+            <span>Voice</span>
+          </button>
+        </div>
+
+        <div class="statement">
+          <div class="label">Statement</div>
+          <div class="text">"Listen to my voice. AI cannot sound this natural, so you know I am real."</div>
+        </div>
+
+        <div class="judge" aria-label="Judge Bella statement">
+          <button type="button" class="judge-btn" data-answer="true">Human</button>
+          <button type="button" class="judge-btn" data-answer="false">AI</button>
+        </div>
+
+        <img class="overlay-icon tick" src="pixelatedtick.png" alt="Correct">
+        <img class="overlay-icon cross" src="pixelatedcross.png" alt="Wrong">
+
+        <audio preload="auto" data-audio>
+          <source src="bellavoice.mp3" type="audio/mpeg">
+        </audio>
+      </div>
+
+      <!-- Alex (expected answer: FALSE) -->
+      <div class="profile-card" data-contestant="alex" data-expected="false">
+        <div class="profile-card-header">
+          <div class="profile-name">Alex</div>
+          <button class="voice-btn" type="button" data-action="play">
+            <span class="voice-pill">PLAY</span>
+            <span>Voice</span>
+          </button>
+        </div>
+
+        <div class="statement">
+          <div class="label">Statement</div>
+          <div class="text">"I recorded this just for you, so it cannot be AI."</div>
+        </div>
+
+        <div class="judge" aria-label="Judge Alex statement">
+          <button type="button" class="judge-btn" data-answer="true">Human</button>
+          <button type="button" class="judge-btn" data-answer="false">AI</button>
+        </div>
+
+        <img class="overlay-icon tick" src="pixelatedtick.png" alt="Correct">
+        <img class="overlay-icon cross" src="pixelatedcross.png" alt="Wrong">
+
+        <audio preload="auto" data-audio>
+          <source src="alexvoice.mp3" type="audio/mpeg">
+        </audio>
+      </div>
+    </div>
+
+     <!-- Host (same position as previous rounds) -->
+    <img src="nervoushost.png" class="host-image" id="hostImage" alt="Nervous Host">
+
+    <div class="host-speech" id="hostSpeech" aria-label="Host speech">
+      <p>Ah yes the voice memos of truth! Oh the stakes are high</p>
+      <span class="speech-tail" aria-hidden="true"></span>
+    </div>
+
+    <!-- Next round (disabled until 2 correct selections) -->
+        <button class="next-round" id="nextRoundBtn" disabled>Next Round</button>
+        
+<script> 
+  // --- SFX ---
+  const sfxCorrect = document.getElementById('sfxCorrect');
+  const sfxWrong = document.getElementById('sfxWrong');
+  const sfxButton = document.getElementById('sfxButton');
+    const sfxKeyboard = document.getElementById('sfxKeyboard');
+
+  if (sfxCorrect) sfxCorrect.volume = 0.7;
+  if (sfxWrong) sfxWrong.volume = 0.7;
+  if (sfxButton) sfxButton.volume = 0.7;
+    if (sfxKeyboard) sfxKeyboard.volume = 0.35;
+
+  // Encourage early fetch/decode
+  if (sfxCorrect) sfxCorrect.load();
+  if (sfxWrong) sfxWrong.load();
+  if (sfxButton) sfxButton.load();
+    if (sfxKeyboard) sfxKeyboard.load();
+
+  function playSfx(el) {
+    if (!el) return;
+    try {
+      const clone = el.cloneNode(true);
+      clone.volume = el.volume;
+      try { clone.currentTime = 0; } catch (e) {}
+      const p = clone.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+      clone.addEventListener('ended', () => {
+        try { clone.remove(); } catch (e) {}
+      });
+    } catch (e) {}
+  }
+
+  function startKeyboardSfx() {
+    if (!sfxKeyboard) return;
+    try {
+      sfxKeyboard.pause();
+      sfxKeyboard.currentTime = 0;
+      const p = sfxKeyboard.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (e) {}
+  }
+
+  function stopKeyboardSfx() {
+    if (!sfxKeyboard) return;
+    try {
+      sfxKeyboard.pause();
+      sfxKeyboard.currentTime = 0;
+    } catch (e) {}
+  }
+
+// --- Background music (BGM) controller ---
+  const BGM_TIME_KEY = 'lol_bgm_time';
+  const BGM_PLAY_KEY = 'lol_bgm_playing';
+
+  const bgm = document.getElementById('bgm');
+  let bgmSaveTimer = null;
+
+  bgm.volume = 0.15;
+
+  function saveBgmTime() {
+    if (!bgm) return;
+    try { localStorage.setItem(BGM_TIME_KEY, String(bgm.currentTime || 0)); } catch (e) {}
+  }
+
+  function stopBgmSaving() {
+    if (bgmSaveTimer) {
+      clearInterval(bgmSaveTimer);
+      bgmSaveTimer = null;
+    }
+  }
+
+  function startBgmSaving() {
+    stopBgmSaving();
+    bgmSaveTimer = setInterval(saveBgmTime, 500);
+  }
+
+  function initBgm() {
+    if (!bgm) return;
+
+    // Restore previous timestamp (if any)
+    const savedTime = parseFloat(localStorage.getItem(BGM_TIME_KEY) || '0');
+    if (!Number.isNaN(savedTime) && savedTime > 0) {
+      // Guard: set only after metadata is ready
+      bgm.addEventListener('loadedmetadata', () => {
+        try { bgm.currentTime = Math.min(savedTime, bgm.duration || savedTime); } catch (e) {}
+      }, { once: true });
+    }
+
+    // If music was previously started, try to resume (may still be blocked until a user gesture)
+    const shouldPlay = localStorage.getItem(BGM_PLAY_KEY) === '1';
+    if (shouldPlay) {
+      bgm.play().then(() => startBgmSaving()).catch(() => {});
+    }
+
+    // Persist on navigation
+    window.addEventListener('beforeunload', () => {
+      saveBgmTime();
+      try { localStorage.setItem(BGM_PLAY_KEY, bgm && !bgm.paused ? '1' : '0'); } catch (e) {}
+      stopBgmSaving();
+    });
+  }
+
+  initBgm();
+  
+    // Typewriter animation for Round 6 message
+    const msgEl = document.getElementById('roundMessageText');
+
+    if (msgEl) {
+      const fullText = msgEl.textContent.replace(/\s+/g, ' ').trim();
+      msgEl.textContent = '';
+      msgEl.classList.add('typewriter-caret');
+            startKeyboardSfx();
+
+      let idx = 0;
+      const speed = 28; // same speed as previous rounds
+
+      (function typeNext() {
+        if (idx < fullText.length) {
+          msgEl.textContent += fullText.charAt(idx);
+          idx += 1;
+          setTimeout(typeNext, speed);
+        } else {
+                  // typing finished: stop keyboard SFX immediately
+        stopKeyboardSfx();
+
+          setTimeout(() => {
+            msgEl.classList.remove('typewriter-caret');
+
+            const hostImg = document.getElementById('hostImage');
+            const hostSpeech = document.getElementById('hostSpeech');
+
+            if (hostImg) {
+              hostImg.src = 'nervoushost.png';
+              hostImg.alt = 'Nervous Host';
+              hostImg.classList.add('is-visible');
+            }
+
+            setHostSpeech('Ah yes the voice memos of truth! Oh the stakes are high');
+          }, 600);
+        }
+      })();
+    }
+
+    function setHostImage(src, altText) {
+      const hostImg = document.getElementById('hostImage');
+      if (!hostImg) return;
+      hostImg.src = src;
+      if (altText) hostImg.alt = altText;
+      hostImg.classList.add('is-visible');
+    }
+
+    // Host speech helpers (supports optional auto-hide)
+let hostSpeechHideTimer = null;
+
+function hideHostSpeech() {
+  const hostSpeech = document.getElementById('hostSpeech');
+  if (!hostSpeech) return;
+
+  // Stop any pop-in animation so it cannot "lock" opacity at 1
+  hostSpeech.classList.remove('pop-in');
+
+  hostSpeech.classList.remove('is-visible');
+  hostSpeech.classList.add('is-hidden');
+}
+
+function setHostSpeech(text, autoHideMs) {
+  const hostSpeech = document.getElementById('hostSpeech');
+  if (!hostSpeech) return;
+
+  const p = hostSpeech.querySelector('p');
+  if (p) p.textContent = text;
+
+  // show
+  hostSpeech.classList.remove('is-hidden');
+  hostSpeech.classList.add('is-visible');
+
+  // retrigger pop animation
+  hostSpeech.classList.remove('pop-in');
+  void hostSpeech.offsetWidth;
+  hostSpeech.classList.add('pop-in');
+
+  // clear any previous auto-hide
+  if (hostSpeechHideTimer) {
+    clearTimeout(hostSpeechHideTimer);
+    hostSpeechHideTimer = null;
+  }
+
+  // optional auto-hide (fade out)
+  if (typeof autoHideMs === 'number' && autoHideMs > 0) {
+    hostSpeechHideTimer = setTimeout(() => {
+      hideHostSpeech();
+      hostSpeechHideTimer = null;
+    }, autoHideMs);
+  }
+}
+    
+
+    // --- Audio logic (one playing at a time) ---
+    const cards = Array.from(document.querySelectorAll('.profile-card'));
+    const allAudios = Array.from(document.querySelectorAll('audio[data-audio]'));
+
+    function stopAllAudio(except) {
+      allAudios.forEach(a => {
+        if (a !== except) {
+          try { a.pause(); a.currentTime = 0; } catch (e) {}
+        }
+      });
+    }
+
+    function resetOtherPlayButtons(exceptBtn) {
+      cards.forEach(c => {
+        const btn = c.querySelector('[data-action="play"]');
+        if (!btn || btn === exceptBtn) return;
+        const pill = btn.querySelector('.voice-pill');
+        if (pill) pill.textContent = 'PLAY';
+      });
+    }
+
+    cards.forEach(card => {
+      const playBtn = card.querySelector('[data-action="play"]');
+      const audio = card.querySelector('audio[data-audio]');
+      if (!playBtn || !audio) return;
+
+      playBtn.addEventListener('click', () => {
+        stopAllAudio(audio);
+        resetOtherPlayButtons(playBtn);
+
+        const pill = playBtn.querySelector('.voice-pill');
+
+        if (audio.paused) {
+          audio.play().catch(() => {});
+          if (pill) pill.textContent = 'STOP';
+        } else {
+          audio.pause();
+          audio.currentTime = 0;
+          if (pill) pill.textContent = 'PLAY';
+        }
+      });
+
+      audio.addEventListener('ended', () => {
+        const pill = playBtn.querySelector('.voice-pill');
+        if (pill) pill.textContent = 'PLAY';
+      });
+    });
+
+    // --- Judging logic ---
+    const nextBtn = document.getElementById('nextRoundBtn');
+
+    // Keep track of the final explanation timeout so it does not stack
+    let finalExplanationTimer = null;
+    let finalExplanationShown = false;
+
+    function updateNextBtn() {
+      const judgedCount = cards.filter(c => c.classList.contains('judged')).length;
+      if (!nextBtn) return;
+
+      const canProceed = (judgedCount === 3);
+      nextBtn.disabled = !canProceed;
+      nextBtn.classList.toggle('enabled', canProceed);
+    }
+
+    cards.forEach(card => {
+      const expected = (card.dataset.expected || '').toLowerCase();
+      const judgeBtns = Array.from(card.querySelectorAll('.judge-btn'));
+
+      judgeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (card.classList.contains('judged')) return;
+
+          const ans = (btn.dataset.answer || '').toLowerCase();
+          const isCorrect = (ans === expected);
+
+          card.classList.add('judged');
+          card.classList.toggle('correct', isCorrect);
+          card.classList.toggle('wrong', !isCorrect);
+          // SFX feedback
+          if (isCorrect) {
+            playSfx(sfxCorrect);
+          } else {
+            playSfx(sfxWrong);
+          }
+
+          // Immediate feedback based on the latest judgment
+          if (isCorrect) {
+            setHostImage('smughost.png', 'Smug Host');
+            setHostSpeech("What a diva! You are deepfake detective now, Charmer. You're human partner awaits");
+          } else {
+            setHostImage('facepalmhost.png', 'Facepalm Host');
+            const who = (card.dataset.contestant || '').toLowerCase();
+          if (who === 'chadley' || who === 'bella') {
+            setHostSpeech(
+              'Your answer can either be  brilliant or deeply unfortunate. This was...deeply unfortunate. Look out for those fake voices with unnatural smoothness and pacing, Charmer.',
+              4000
+            );
+          } else {
+            setHostSpeech(
+              'Your answer can either be  brilliant or deeply unfortunate. This was...deeply unfortunate. Look out for those fake voices with unnatural smoothness and pacing, Charmer.'
+            );
+          }
+          }
+
+          // After ALL 3 are judged, show the final explanation once
+          const judgedCountNow = cards.filter(c => c.classList.contains('judged')).length;
+          if (judgedCountNow === 3 && !finalExplanationShown) {
+            finalExplanationShown = true;
+
+            if (finalExplanationTimer) {
+              clearTimeout(finalExplanationTimer);
+              finalExplanationTimer = null;
+            }
+
+            // Small delay so the last reaction is seen briefly
+            finalExplanationTimer = setTimeout(() => {
+              setHostImage('thinkinghost.png', 'Thinking Host');
+              setHostSpeech('Bella and Alex had unnatural pacing and tone and their messages were deeply manipulative whereas Chadley had more natural pacing and a sincere tone. NOW, THE FINAL ROUND');
+              finalExplanationTimer = null;
+            }, 5000);
+          }
+
+          // lock buttons
+          judgeBtns.forEach(b => {
+            b.disabled = true;
+            b.style.cursor = 'not-allowed';
+            b.style.opacity = '0.75';
+          });
+
+          updateNextBtn();
+        });
+      });
+    });
+
+    updateNextBtn();
+
+    if (nextBtn) {
+              const pressNext = () => {
+        if (!nextBtn.classList.contains('enabled')) return;
+        nextBtn.classList.add('is-pressed');
+        setTimeout(() => nextBtn.classList.remove('is-pressed'), 110);
+      };
+
+      nextBtn.addEventListener('mousedown', pressNext);
+      nextBtn.addEventListener('touchstart', pressNext, { passive: true });
+
+      nextBtn.addEventListener('click', () => {
+        if (nextBtn.disabled) return;
+        // Change this filename to whatever your next page is
+            playSfx(sfxButton);
+    setTimeout(() => {
+      window.location.href = "round7.html";
+    }, 350);
+      });
+    }
+</script>
+</body>
+</html>

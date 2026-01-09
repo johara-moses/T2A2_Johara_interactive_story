@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Love or Lure – Round 1</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500&family=Jersey+10&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="cursor.css">
+
+  <style>
+    @font-face {
+      font-family: "Avalancheno!";
+      src: url("Avalancheno!.woff") format("woff");
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      background-image: url("indesbackground.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      font-family: "Titillium Web", sans-serif;
+    }
+
+    /* Logo in the top-left corner */
+    .corner-logo {
+      position: absolute;
+      top: 0px;
+      left: 0px;
+      width: 300px;
+      image-rendering: pixelated;
+    }
+
+    /* Game wrapper (same dimensions as intro) */
+    .game-wrapper {
+      width: 1000px;
+      height: 600px;
+      position: relative;
+      background-image: url("resizedindesbg.png");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+
+      border-radius: 18px;
+      overflow: hidden;
+
+      box-shadow: 0 8px 20px rgba(177, 160, 200, 0.35);
+    }
+
+   .host-image {
+      position: absolute;
+      bottom: 3px;
+      right: 5px;
+      width: 200px;
+      image-rendering: pixelated;
+    }
+
+    /* Pixel-style host speech bubble (pink) */
+    .host-speech {
+      position: absolute;
+      bottom: 25px;
+      right: 255px;
+      width: 500px;
+      min-height: 75px;
+      padding: 14px 16px;
+
+      background: #ffffff;
+
+      border: 4px solid #d35790;
+      box-shadow:
+        3px 3px 0 #d35790;
+
+      font-family: "Jersey 10", sans-serif;
+      font-size: 24px;
+      line-height: 1.15;
+      color: #9f2745;
+
+      image-rendering: pixelated;
+
+      opacity: 0;
+      transform: translateX(40px) translateY(40px) scale(0.9);
+      transform-origin: right bottom;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .host-speech p {
+      margin: 0;
+    }
+
+    /* Pixel tail */
+    .speech-tail {
+      position: absolute;
+      top: 34px;
+      right: -18px;
+      width: 30px;
+      height: 22px;
+      background: #ffffff;
+
+      border-right: 2px solid #d35790;
+      border-top: 2px solid #d35790; 
+
+      box-shadow: 2px -4px 0 #d35790;
+
+      transform: rotate(45deg);
+    }
+
+    /* Visibility + pop animation */
+    .host-speech.is-visible {
+      opacity: 1;
+    }
+
+    .host-speech.pop-in {
+      animation: hostSpeechPopFromHost 260ms ease-out forwards;
+    }
+
+    @keyframes hostSpeechPopFromHost {
+      0% {
+        opacity: 0;
+        transform: translateX(40px) translateY(40px) scale(0.9);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0px) translateY(0px) scale(1);
+      }
+    }
+
+    /* Round instruction message box */
+    .round-message {
+      position: absolute;
+      top: 120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 120px);
+      max-width: 820px;
+      min-height: 86px;
+
+      padding: 14px 16px;
+      background: #ffe0f0;
+
+      border: 4px solid #ff88c2;
+      outline: 3px solid #ffe0f0;
+      box-shadow:
+        0 0 0 4px #ffffff inset,
+        0 6px 0 #d35790;
+
+      border-radius: 0px;
+      image-rendering: pixelated;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+
+      z-index: 5;
+    }
+
+    .round-message p {
+      font-family: "Jersey 10", sans-serif;
+      font-size: 26px;
+      line-height: 1.15;
+      color: #9f2745;
+      text-shadow: 2px 2px 0 #ffd0e6;
+      letter-spacing: 0.02em;
+      margin: 0;
+      padding: 0;
+    }
+
+    .profile-row {
+      position: absolute;
+      top: 240px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      padding: 0 40px;
+    }
+
+    .profile-card {
+      flex: 0 0 260px;
+      height: 250px;
+      position: relative;
+      perspective: 900px;
+      cursor: pointer;
+      background: transparent; /* faces provide the visible card */
+      border-radius: 14px;
+      image-rendering: pixelated;
+    }
+
+    .inner-card {
+      width: 80%;
+      height: 80%;
+      background: rgba(255, 224, 240, 0.65);
+      border-radius: 10px;
+      border: 2px solid rgba(255, 136, 194, 0.6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: auto auto 0 auto;
+      position: relative; /* anchors .red-flag to the front inner card only */
+    }
+
+     /* Add backface-visibility to inner card and its images */
+    .inner-card,
+    .inner-card img,
+    .red-flag {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+
+    /* Red flag icon on front face only */
+    .red-flag {
+      position: absolute;
+      bottom: 0px;
+      left: 2px;
+      width: 90px;
+      height: auto;
+      cursor: pointer;
+      image-rendering: pixelated;
+      z-index: 7;
+
+      /* Default: inactive / unselected */
+      filter: grayscale(100%) brightness(0.8);
+      opacity: 0.6;
+    }
+
+    .red-flag.selected {
+      filter: none;
+      opacity: 1;
+    }
+
+    /* Green flag (Alex) – default: inactive / unselected */
+    .green-flag {
+      position: absolute;
+      bottom: 0px;
+      left: 2px;
+      width: 90px;
+      height: auto;
+      cursor: pointer;
+      image-rendering: pixelated;
+      z-index: 7;
+
+      /* Default: inactive / unselected */
+      filter: grayscale(100%) brightness(0.8);
+      opacity: 0.6;
+    }
+
+    .green-flag.selected {
+      filter: none;
+      opacity: 1;
+    }
+
+    /* Immediate feedback styling for Round 1 */
+    .profile-card.flag-correct .card-face.front {
+      box-shadow:
+        0 0 0 4px #ffffff inset,
+        0 6px 0 #d35790,
+        0 0 0 6px rgba(229, 57, 53, 0.92),
+        0 0 26px rgba(229, 57, 53, 0.85),
+        0 0 44px rgba(229, 57, 53, 0.55);
+    }
+
+    /* Only grey out the face photo (not the flag) */
+    /* Tick / Cross overlay icons (Round 1) */
+    .overlay-icon {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 150px;
+      height: auto;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 6px 0 rgba(0,0,0,0.18)) drop-shadow(0 0 18px rgba(255,255,255,0.25));
+      display: none;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .profile-card.flag-correct .overlay-icon.tick { display: block; }
+    .profile-card.flag-wrong .overlay-icon.cross { display: block; }
+
+    .profile-card.flag-correct .inner-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(40, 199, 111, 0.22);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* WRONG overlay – only over the face photo */
+    .profile-card.flag-wrong .inner-card img:not(.red-flag):not(.green-flag):not(.overlay-icon) {
+      filter: grayscale(70%) brightness(0.85);
+    }
+
+    .profile-card.flag-wrong .inner-card img:not(.red-flag):not(.green-flag):not(.overlay-icon) {
+      position: relative;
+      z-index: 3;
+    }
+
+    .profile-card.flag-wrong .inner-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 0, 70, 0.28);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+
+    .profile-card.flag-wrong .card-face.front {
+      box-shadow:
+        0 0 0 4px #ffffff inset,
+        0 6px 0 #d35790;
+    }
+
+
+
+    /* Next button (disabled by default) */
+    .next-round {
+      position: absolute;
+      bottom: 40px;
+      left: 80px;
+      padding: 10px 24px;
+
+      font-family: "Jersey 10", sans-serif;
+      font-size: 20px;
+      letter-spacing: 0.06em;
+
+      background: #ffd7ec;
+      color: #9f2745;
+      border: 3px solid #ff88c2;
+      outline: 2px solid #ffe0f0;
+
+      box-shadow:
+        0 0 0 3px #ffffff inset,
+        0 6px 0 #d35790;
+
+      cursor: not-allowed;
+      opacity: 0.5;
+
+      /* button feel */
+      transform: translateY(0);
+      transition: transform 120ms ease, box-shadow 120ms ease, opacity 120ms ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Enabled state */
+    .next-round.enabled {
+      cursor: pointer;
+      opacity: 1;
+    }
+
+    /* Press animation (only when enabled) */
+    .next-round.enabled:active {
+      transform: translateY(4px);
+      box-shadow:
+        0 0 0 3px #ffffff inset,
+        0 2px 0 #d35790;
+    }
+
+    /* Optional: keyboard focus */
+    .next-round.enabled:focus-visible {
+      outline: 3px solid #ffffff;
+      box-shadow:
+        0 0 0 3px #ffffff inset,
+        0 6px 0 #d35790,
+        0 0 0 5px rgba(255, 136, 194, 0.8);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+
+      /* original profile-card look */
+      background: rgba(255, 250, 254, 0.92);
+      border: 4px solid #ff88c2;
+      outline: 3px solid #ffe0f0;
+
+      box-shadow:
+        0 0 0 4px #ffffff inset,
+        0 6px 0 #d35790;
+      border-radius: 14px;
+
+      image-rendering: pixelated;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+
+      /* so the title can be positioned like before */
+      overflow: hidden;
+    }
+
+    /* Explicitly set front face transform */
+    .card-face.front {
+      transform: rotateY(0deg);
+    }
+
+
+    .card-title {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: "Avalancheno!", sans-serif;
+      font-size: 40px;
+      color: #9f2745;
+      text-shadow: 2px 2px 0 #ffb3d9;
+      image-rendering: pixelated;
+      pointer-events: none;
+      text-align: center;
+      width: 100%;
+      z-index: 2;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .card-face.back .card-title {
+      display: none;
+    }
+
+    .inner-card img {
+      max-width: 90%;
+      max-height: 90%;
+      image-rendering: pixelated;
+    }
+
+
+    .back-info {
+      width: 90%;
+      height: calc(100% - 32px);
+      margin: 5px auto;
+      padding: 4px;
+      background: transparent;
+      image-rendering: pixelated;
+
+      line-height: 1.4;
+      color: #5b1f35;
+      text-align: left;
+    }
+
+    /* Back-of-card text spacing: label on its own line, value directly beneath */
+    .back-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .back-info .label {
+      font-family: "Jersey 10", sans-serif;
+      font-size: 22px;
+      color: #c44a78;
+      display: block;
+      margin: 5px 0 0 0; /* no gap before value */
+    }
+
+    .back-info .label:first-child {
+      margin-top: 0; /* no extra top space before the first label */
+    }
+
+    .back-info .value {
+      font-family: "Pixelify Sans", sans-serif;
+      font-size: 16px;
+      color: #5b1f35;
+      display: block;
+      margin: 0 0 -6px 0; /* small space after each value */
+    }
+
+    /* Flip animation core */
+    .card-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 600ms ease;
+    }
+
+    /* Hide red flag when card is flipped */
+    .profile-card.is-flipped .red-flag {
+      display: none;
+    }
+    .profile-card.is-flipped.flag-correct .inner-card::after,
+    .profile-card.is-flipped.flag-wrong .inner-card::after {
+      display: none;
+    }
+
+
+    .profile-card.is-flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    /* Prevent the front title from bleeding through while flipped */
+    .profile-card.is-flipped .card-face.front .card-title {
+      display: none;
+    }
+
+    .card-face.back {
+      transform: rotateY(180deg);
+    }
+  </style>
+</head>
+
+<body>
+
+  <audio id="bgm" preload="auto" loop>
+    <source src="Datingstartsoundtrack.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxCorrect" preload="auto">
+    <source src="buzzer-correct.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxWrong" preload="auto">
+    <source src="error-mistake.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxButton" preload="auto">
+    <source src="button-click.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxKeyboard" preload="auto">
+    <source src="keyboard.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Logo at top-left of background -->
+  <img src="logo4.png" class="corner-logo" alt="Love or Lure Logo">
+
+  <!-- Main game area -->
+  <div class="game-wrapper">
+    <div class="round-message" role="note" aria-label="Round 1 instructions">
+      <p>
+        Round 1: Tap each profile card to read their details.
+        Keep an eye out for anything suspicious, and tap the GREY FLAG for the TWO most suspicious contestants!
+      </p>
+    </div>
+    <div class="profile-row">
+      <div class="profile-card" data-contestant="chadley" tabindex="0" role="button" aria-label="Flip Chadley card">
+        <div class="card-inner">
+          <div class="card-face front">
+            <div class="card-title">Chadley</div>
+            <div class="inner-card">
+              <img src="redflagindes.png" class="red-flag" alt="Mark as suspicious">
+              <img src="chadindes.png" alt="Chad Profile">
+              <img class="overlay-icon tick" src="pixelatedtick.png" alt="Correct">
+              <img class="overlay-icon cross" src="pixelatedcross.png" alt="Wrong">
+            </div>
+          </div>
+
+          <div class="card-face back">
+            <div class="back-info">
+  <span class="label">Occupation:</span>
+  <span class="value">Entrepreneur (currently between successes)</span>
+
+  <span class="label">Hobbies:</span>
+  <span class="value">Gym,“networking”</span>
+
+  <span class="label">Favourite Love Language:</span>
+  <span class="value">Affirmation through intentional positive statements</span>
+</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-card" data-contestant="bella" tabindex="0" role="button" aria-label="Flip Bella card">
+        <div class="card-inner">
+          <div class="card-face front">
+            <div class="card-title">Bella</div>
+            <div class="inner-card">
+              <img src="redflagindes.png" class="green-flag" alt="Mark as suspicious">
+              <img src="belleindes.png" alt="Belle Profile">
+              <img class="overlay-icon tick" src="pixelatedtick.png" alt="Correct">
+              <img class="overlay-icon cross" src="pixelatedcross.png" alt="Wrong">
+            </div>
+          </div>
+
+          <div class="card-face back">
+            <div class="back-info">
+  <span class="label">Occupation:</span>
+  <span class="value">Online lifestyle specialist</span>
+
+  <span class="label">Hobbies:</span>
+  <span class="value">Emotional connection building, manifestation</span>
+
+  <span class="label">Favourite Love Language:</span>
+  <span class="value">Intimate Time to strengthen bonds</span>
+</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-card" data-contestant="alex" tabindex="0" role="button" aria-label="Flip Alex card">
+        <div class="card-inner">
+          <div class="card-face front">
+            <div class="card-title">Alex.exe</div>
+            <div class="inner-card">
+              <img src="greenflag.png" class="red-flag" alt="Safe contestant">
+              <img src="alexindes.png" alt="Alex Profile">
+              <img class="overlay-icon tick" src="pixelatedtick.png" alt="Correct">
+              <img class="overlay-icon cross" src="pixelatedcross.png" alt="Wrong">
+            </div>
+          </div>
+
+          <div class="card-face back">
+            <div class="back-info">
+  <span class="label">Occupation:</span>
+  <span class="value">Design student / part-time barista</span>
+
+  <span class="label">Hobbies:</span>
+  <span class="value">Drawing, podcasts, people-watching</span>
+
+  <span class="label">Favourite Love Language:</span>
+  <span class="value">Time and clear communication</span>
+</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="next-round" id="nextRoundBtn" disabled>
+      Next Round
+    </button>
+
+    <img src="hostsus.png" id="hostSprite" class="host-image" alt="Game Host">
+
+    <div class="host-speech" id="hostSpeech" aria-live="polite" aria-label="Host speech">
+      <p id="hostSpeechText"></p>
+      <span class="speech-tail"></span>
+    </div>
+  </div>
+  <script>
+  // --- Background music (BGM) controller ---
+  const BGM_TIME_KEY = 'lol_bgm_time';
+  const BGM_PLAY_KEY = 'lol_bgm_playing';
+
+  const bgm = document.getElementById('bgm');
+  const sfxCorrect = document.getElementById('sfxCorrect');
+  const sfxWrong = document.getElementById('sfxWrong');
+  const sfxButton = document.getElementById('sfxButton');
+  const sfxKeyboard = document.getElementById('sfxKeyboard');
+
+  // SFX volume (0.0 to 1.0)
+  if (sfxCorrect) sfxCorrect.volume = 0.7;
+  if (sfxWrong) sfxWrong.volume = 0.7;
+  if (sfxButton) sfxButton.volume = 0.7;
+  if (sfxKeyboard) sfxKeyboard.volume = 0.35;
+  // Encourage the browser to fetch/decode SFX early to avoid first-play delay
+  if (sfxCorrect) sfxCorrect.load();
+  if (sfxWrong) sfxWrong.load();
+  if (sfxButton) sfxButton.load();
+  if (sfxKeyboard) sfxKeyboard.load();
+
+  function playSfx(el) {
+    if (!el) return;
+    try {
+      // Use a fresh clone each time so rapid consecutive triggers always play
+      const clone = el.cloneNode(true);
+      clone.volume = el.volume;
+
+      // Start from the beginning
+      try { clone.currentTime = 0; } catch (e) {}
+
+      const p = clone.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+
+      // Clean up when done
+      clone.addEventListener('ended', () => {
+        try { clone.remove(); } catch (e) {}
+      });
+    } catch (e) {}
+  }
+
+  function startKeyboardSfx() {
+    if (!sfxKeyboard) return;
+    try {
+      sfxKeyboard.pause();
+      sfxKeyboard.currentTime = 0;
+      const p = sfxKeyboard.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (e) {}
+  }
+
+  function stopKeyboardSfx() {
+    if (!sfxKeyboard) return;
+    try {
+      sfxKeyboard.pause();
+      sfxKeyboard.currentTime = 0;
+    } catch (e) {}
+  }
+  let bgmSaveTimer = null;
+
+  bgm.volume = 0.15;
+
+  function saveBgmTime() {
+    if (!bgm) return;
+    try { localStorage.setItem(BGM_TIME_KEY, String(bgm.currentTime || 0)); } catch (e) {}
+  }
+
+  function stopBgmSaving() {
+    if (bgmSaveTimer) {
+      clearInterval(bgmSaveTimer);
+      bgmSaveTimer = null;
+    }
+  }
+
+  function startBgmSaving() {
+    stopBgmSaving();
+    bgmSaveTimer = setInterval(saveBgmTime, 500);
+  }
+
+  function initBgm() {
+    if (!bgm) return;
+
+    // Restore previous timestamp (if any)
+    const savedTime = parseFloat(localStorage.getItem(BGM_TIME_KEY) || '0');
+    if (!Number.isNaN(savedTime) && savedTime > 0) {
+      // Guard: set only after metadata is ready
+      bgm.addEventListener('loadedmetadata', () => {
+        try { bgm.currentTime = Math.min(savedTime, bgm.duration || savedTime); } catch (e) {}
+      }, { once: true });
+    }
+
+    // If music was previously started, try to resume (may still be blocked until a user gesture)
+    const shouldPlay = localStorage.getItem(BGM_PLAY_KEY) === '1';
+    if (shouldPlay) {
+      bgm.play().then(() => startBgmSaving()).catch(() => {});
+    }
+
+    // Persist on navigation
+    window.addEventListener('beforeunload', () => {
+      saveBgmTime();
+      try { localStorage.setItem(BGM_PLAY_KEY, bgm && !bgm.paused ? '1' : '0'); } catch (e) {}
+      stopBgmSaving();
+    });
+  }
+
+  initBgm();
+
+  const cards = document.querySelectorAll(".profile-card");
+  const flags = document.querySelectorAll(".red-flag, .green-flag");
+  const nextBtn = document.getElementById("nextRoundBtn");
+  const roundMessageP = document.querySelector(".round-message p");
+  const hostSpeech = document.getElementById("hostSpeech");
+  const hostSpeechText = document.getElementById("hostSpeechText");
+  const hostSprite = document.getElementById("hostSprite");
+
+  let selectedFlags = new Set();
+
+const correctContestants = new Set(["chadley", "bella"]);
+let wasAllCorrect = false;
+
+  function isFlagCorrect(flagEl) {
+    const card = flagEl.closest(".profile-card");
+    const contestant = card?.dataset.contestant || "";
+    return correctContestants.has(contestant);
+  }
+
+function updateNextButton() {
+  const selected = Array.from(selectedFlags);
+  const allCorrect = selected.length === 2 && selected.every(isFlagCorrect);
+
+  if (allCorrect) {
+    nextBtn.classList.add("enabled");
+    nextBtn.disabled = false;
+    nextBtn.style.cursor = "pointer";
+
+    // Trigger once when the player has BOTH correct flags selected
+    if (!wasAllCorrect) {
+      showHostSpeech("Oh yes! You've got intuition...Both contestants had overly polished and persuasive emotional language. Onto the next round!");
+      if (hostSprite) hostSprite.src = "smughost.png";
+    }
+  } else {
+    nextBtn.classList.remove("enabled");
+    nextBtn.disabled = true;
+    nextBtn.style.cursor = "not-allowed";
+
+    // If they were correct before and then changed their selection, reset host
+    if (wasAllCorrect) {
+      if (hostSprite) hostSprite.src = "hostsus.png";
+    }
+  }
+
+  wasAllCorrect = allCorrect;
+}
+
+  // Typewriter animation for round message
+  function typewriter(el, text, speed = 3) {
+    return new Promise(resolve => {
+      el.textContent = "";
+      let i = 0;
+      startKeyboardSfx();
+      const timer = setInterval(() => {
+        el.textContent += text.charAt(i);
+        i += 1;
+        if (i >= text.length) {
+          clearInterval(timer);
+          stopKeyboardSfx();
+          resolve();
+        }
+      }, speed);
+    });
+  }
+
+  function showHostSpeech(text) {
+    if (!hostSpeech || !hostSpeechText) return;
+
+    hostSpeechText.textContent = text;
+
+    // retrigger animation
+    hostSpeech.classList.remove("is-visible", "pop-in");
+    void hostSpeech.offsetWidth;
+
+    hostSpeech.classList.add("is-visible", "pop-in");
+  }
+
+  // Run typewriter on the round message at start
+  (async function startRoundTypewriter() {
+    if (!roundMessageP) return;
+
+    const originalText = roundMessageP.textContent.replace(/\s+/g, " ").trim();
+    await typewriter(roundMessageP, originalText, 16);
+    setTimeout(() => {
+      showHostSpeech("Welcome to Round One! Stretch those eyeballs and stay sharp, Charmers");
+    }, 150);
+  })();
+
+  // Card flip logic (unchanged)
+  cards.forEach(card => {
+    card.addEventListener("click", e => {
+      if (e.target.classList.contains("red-flag") || e.target.classList.contains("green-flag")) return;
+      card.classList.toggle("is-flipped");
+    });
+
+    card.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        card.classList.toggle("is-flipped");
+      }
+    });
+  });
+
+  // Red flag selection logic + immediate feedback
+  flags.forEach(flag => {
+    flag.addEventListener("click", e => {
+      e.stopPropagation();
+
+      const card = flag.closest(".profile-card");
+      const correct = isFlagCorrect(flag);
+
+      // Toggle off (but do NOT allow unselecting correct answers)
+      if (flag.classList.contains("selected")) {
+        if (correct) {
+          // Lock correct selections once chosen
+          return;
+        }
+        flag.classList.remove("selected");
+        card.classList.remove("flag-correct", "flag-wrong", "flag-safe");
+        selectedFlags.delete(flag);
+        updateNextButton();
+        return;
+      }
+
+      // Toggle on (respect max 2 selections)
+      if (selectedFlags.size >= 2) return;
+
+      flag.classList.add("selected");
+      selectedFlags.add(flag);
+
+      const contestant = card?.dataset.contestant || "";
+
+      if (correct) {
+        card.classList.add("flag-correct");
+        playSfx(sfxCorrect);
+      } else {
+        card.classList.add("flag-wrong");
+        playSfx(sfxWrong);
+
+        // Wrong answer reaction (Alex)
+        showHostSpeech("Ay, you've pointed out a GREEN flag. Alex sounds specific, modest and consistently ordinary and grounded. Pick two other answers! ");
+        if (hostSprite) hostSprite.src = "facepalmhost.png";
+      }
+
+      updateNextButton();
+    });
+  });
+
+  // Proceed to next round
+  // Use pointerdown so the sound starts ASAP, and give it a little more time before navigation.
+  nextBtn.addEventListener("pointerdown", () => {
+    if (nextBtn.disabled) return;
+    playSfx(sfxButton);
+  });
+
+  nextBtn.addEventListener("click", () => {
+    if (nextBtn.disabled) return;
+
+    // If pointerdown did not fire (keyboard activation), play here too
+    playSfx(sfxButton);
+
+    setTimeout(() => {
+      window.location.href = "round2.html";
+    }, 350);
+  });
+
+  // initial state
+  updateNextButton();
+</script>
+
+
+</body>
+</html>

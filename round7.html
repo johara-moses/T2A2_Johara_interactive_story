@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Love or Lure – Round 7</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500&family=Jersey+10&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="cursor.css">
+
+  <style>
+    @font-face {
+      font-family: "Avalancheno!";
+      src: url("Avalancheno!.woff") format("woff");
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      background-image: url("indesbackground.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      font-family: "Titillium Web", sans-serif;
+    }
+
+    /* Logo in the top-left corner */
+    .corner-logo {
+      position: absolute;
+      top: 0px;
+      left: 0px;
+      width: 300px;
+      image-rendering: pixelated;
+      z-index: 5;
+    }
+
+    /* Game wrapper (same dimensions as intro) */
+    .game-wrapper {
+      width: 1000px;
+      height: 600px;
+      position: relative;
+      background-image: url("resizedindesbg.png");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+
+      border-radius: 18px;
+      overflow: hidden;
+
+      box-shadow: 0 8px 20px rgba(177, 160, 200, 0.35);
+      z-index: 10;
+    }
+
+   .host-image {
+      position: absolute;
+      bottom: 3px;
+      right: 5px;
+      width: 200px;
+      image-rendering: pixelated;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    /* Dim overlay to focus attention on host speech (shown on wrong pick) */
+    .dim-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.38);
+      opacity: 0;
+      transition: opacity 320ms ease;
+      pointer-events: none;
+      z-index: 15; /* above cards (z:9) but below host image (z:20) and host speech (z:9999) */
+    }
+
+    .dim-overlay.visible {
+      opacity: 1;
+    }
+
+    .host-speech {
+      position: absolute;
+      bottom: 40px;
+      right: 235px;
+      width: 520px;
+      min-height: 75px;
+      padding: 14px 16px;
+
+      background: #ffffff;
+      border: 4px solid #d35790;
+      box-shadow: 3px 3px 0 #d35790;
+
+      font-family: "Jersey 10", sans-serif;
+      font-size: 24px;
+      line-height: 1.15;
+      color: #9f2745;
+
+      image-rendering: pixelated;
+      pointer-events: none;
+      z-index: 9999;
+
+      transition: opacity 320ms ease-out;
+      opacity: 0;
+    }
+
+    .host-speech.hidden {
+      opacity: 0;
+    }
+
+    .host-speech.visible {
+      opacity: 1;
+    }
+
+    .host-speech.pop-in {
+      animation: hostSpeechPopFromHost 260ms ease-out forwards;
+    }
+
+    @keyframes hostSpeechPopFromHost {
+      0% {
+        opacity: 0;
+        transform: translateX(40px) translateY(60px) scale(0.9);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0px) translateY(0px) scale(1);
+      }
+    }
+
+    .host-speech p {
+      margin: 0;
+      padding: 0;
+    }
+
+    .speech-tail {
+      position: absolute;
+      right: -10px;
+      bottom: 18px;
+      width: 18px;
+      height: 18px;
+      background: #ffffff;
+      border-right: 4px solid #d35790;
+      border-bottom: 4px solid #d35790;
+      transform: rotate(-45deg);
+    }
+
+
+    /* Round instruction message box */
+    .round-message {
+      position: fixed;
+      top: 55%;
+      left: 50%;
+      transform: translate(-50%, -220px);
+      width: calc(100% - 120px);
+      max-width: 820px;
+      min-height: 86px;
+
+      padding: 14px 16px;
+      background: #ffe0f0;
+
+      border: 4px solid #ff88c2;
+      outline: 3px solid #ffe0f0;
+      box-shadow:
+        0 0 0 4px #ffffff inset,
+        0 6px 0 #d35790;
+
+      border-radius: 0px;
+      image-rendering: pixelated;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+
+      pointer-events: none;
+      transition: opacity 260ms ease;
+      z-index: 80;
+    }
+
+    .round-message p {
+      font-family: "Jersey 10", sans-serif;
+      font-size: 26px;
+      line-height: 1.15;
+      color: #9f2745;
+      text-shadow: 2px 2px 0 #ffd0e6;
+      letter-spacing: 0.02em;
+      margin: 0;
+      padding: 0;
+    }
+
+    .round-message.hidden {
+      opacity: 0;
+    }
+
+    /* When the dim overlay is shown, visually remove the round message so it cannot sit above the overlay
+       (The round message is `position: fixed` and outside `.game-wrapper`, so z-index alone cannot place it under
+       an overlay that lives inside `.game-wrapper`.) */
+    .round-message.below-overlay {
+      z-index: 10;
+      opacity: 1 !important;
+    }
+
+    /* Typewriter caret (same as previous rounds) */
+    .typewriter-caret::after {
+      content: "|";
+      display: inline-block;
+      margin-left: 6px;
+      animation: caretBlink 0.85s steps(1) infinite;
+      color: #9f2745;
+    }
+
+    @keyframes caretBlink {
+      50% { opacity: 0; }
+    }
+
+   /* --- Next round button --- */
+    .next-round {
+      position: absolute;
+      bottom: 35px;
+      left: 80px;
+      padding: 10px 24px;
+
+      font-family: "Jersey 10", sans-serif;
+      font-size: 20px;
+      letter-spacing: 0.06em;
+
+      background: #ffd7ec;
+      color: #9f2745;
+      border: 3px solid #ff88c2;
+      outline: 2px solid #ffe0f0;
+
+      box-shadow:
+        0 0 0 3px #ffffff inset,
+        0 4px 0 #d35790;
+
+      cursor: not-allowed;
+      opacity: 0.5;
+      z-index: 7;
+    }
+
+    .next-round.enabled {
+      cursor: pointer;
+      opacity: 1;
+      z-index: 7;
+    }
+
+    /* --- Round 7: Final Reveal Cards --- */
+    .final-cards {
+      position: absolute;
+      left: 50%;
+      bottom: 80px;
+      transform: translateX(-50%);
+      width: calc(100% - 180px);
+      max-width: 820px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 23px;
+      z-index: 9;
+      pointer-events: none;
+      border-radius: 14px;
+    }
+
+    .final-cards.selectable {
+      pointer-events: auto;
+    }
+
+    .final-card {
+      height: 260px;
+      perspective: 1000px;
+      transform: translateY(240px);
+      opacity: 0;
+      cursor: pointer;
+      position: relative; /* allows left-based shake without fighting transforms */
+      left: 0;
+    }
+
+    .final-card.pop {
+      animation: popUp 520ms cubic-bezier(0.2, 1.15, 0.25, 1) forwards;
+    }
+
+    .final-card.pop.delay-2 { animation-delay: 140ms; }
+    .final-card.pop.delay-3 { animation-delay: 280ms; }
+
+    @keyframes popUp {
+      0% {
+        transform: translateY(240px) scale(0.96);
+        opacity: 0;
+      }
+      70% {
+        transform: translateY(-6px) scale(1.02);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+    }
+
+    .final-card-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 720ms cubic-bezier(0.2, 0.9, 0.25, 1);
+    }
+
+    .final-card.flip .final-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .final-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border: 4px solid #ff88c2;
+      outline: 3px solid #ffe0f0;
+      box-shadow:
+        0 0 0 4px #ffffff inset,
+        0 6px 0 #d35790;
+      background: rgba(255, 224, 240, 0.95);
+      image-rendering: pixelated;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      border-radius: 14px;
+    }
+
+    .final-face.back {
+      background: rgba(255, 224, 240, 0.92);
+    }
+
+    .final-face.front {
+      transform: rotateY(180deg);
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .final-back-content {
+      width: 100%;
+      height: 100%;
+      border: 3px solid rgba(255, 136, 194, 0.65);
+      background: rgba(255,255,255,0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      padding: 10px;
+    }
+
+    .final-back-content .label {
+      font-family: "Jersey 10", sans-serif;
+      font-size: 26px;
+      color: #9f2745;
+      text-shadow: 2px 2px 0 #ffd0e6;
+    }
+
+    .final-back-content .sub {
+      font-family: "Pixelify Sans", sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #7a1630;
+      opacity: 0.9;
+    }
+
+    .final-portrait {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      image-rendering: auto;
+    }
+
+    /* --- Round 7: Wrong selection feedback (red overlay + cross) --- */
+    .final-face.front { position: relative; }
+
+    .final-card.selected.wrong .final-face.front::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 0, 70, 0.28);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .final-card.selected.wrong .final-face.front {
+      box-shadow:
+        0 0 0 4px #ffffff inset,
+        0 6px 0 #d35790,
+        0 0 0 5px rgba(255, 0, 70, 0.85);
+    }
+
+    /* Cross overlay icon */
+    .overlay-icon {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 350px;
+      height: auto;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 6px 0 rgba(0,0,0,0.18)) drop-shadow(0 0 18px rgba(255,255,255,0.25));
+      display: none;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .final-card.selected.wrong .overlay-icon.cross {
+      display: block;
+    }
+
+    
+    /* Small shake for wrong picks (uses left, so it does not cancel pop/flip transforms) */
+    .final-card.selected.wrong {
+      /* Keep the card visible even after popUp finished.
+         (Adding a new animation would otherwise remove the popUp fill state.) */
+      opacity: 1 !important;
+      transform: translateY(0) scale(1) !important;
+
+      animation: wrongShakeX 420ms cubic-bezier(0.2, 0.9, 0.25, 1);
+      will-change: left;
+    }
+
+    @keyframes wrongShakeX {
+      0%   { left: 0; }
+      18%  { left: -8px; }
+      36%  { left: 8px; }
+      54%  { left: -6px; }
+      72%  { left: 6px; }
+      100% { left: 0; }
+    }
+
+    /* --- Round 7: Winner / Loser selection animation --- */
+    .final-card.locked {
+      pointer-events: none;
+    }
+
+    .final-card.loser {
+      opacity: 0.28 !important;
+      filter: grayscale(1);
+      transition: opacity 280ms ease, filter 280ms ease, transform 620ms cubic-bezier(0.2, 1, 0.25, 1);
+      will-change: transform;
+    }
+
+    .final-card.winner {
+      z-index: 200; /* above the grid and game wrapper */
+      transition: transform 620ms cubic-bezier(0.2, 1, 0.25, 1);
+      will-change: transform;
+    }
+
+    /* Move + scale winner using JS-provided CSS variables */
+    .final-card.winner.focus {
+      transform: translate(var(--win-dx, 0px), var(--win-dy, 0px)) scale(1.12);
+    }
+
+    /* 360° spin on the inner (keeps current face) */
+    .final-card.winner .final-card-inner {
+      animation: winnerSpin 900ms cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+    }
+
+    /* Slide the losers behind the winner (center stack) */
+    .final-card.loser.stack {
+      z-index: 120;
+      transform: translate(var(--lose-dx, 0px), var(--lose-dy, 0px)) scale(0.96);
+    }
+
+    @keyframes winnerSpin {
+      from { transform: rotateY(180deg); }
+      to   { transform: rotateY(540deg); }
+    }
+
+    /* Winner glow (green) */
+    .final-card.winner.success {
+      filter: drop-shadow(0 0 10px rgba(40, 199, 111, 0.75)) drop-shadow(0 0 22px rgba(40, 199, 111, 0.55));
+    }
+
+    .final-card.winner.success .final-face.front {
+      box-shadow:
+        0 0 0 4px #ffffff inset,
+        0 6px 0 #d35790,
+        0 0 0 5px rgba(40, 199, 111, 0.95),
+        0 0 22px rgba(40, 199, 111, 0.65);
+      border-color: rgba(40, 199, 111, 0.95);
+    }
+
+    /* FX layers */
+    .fx-layer,
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999; /* above all game elements */
+      overflow: hidden;
+    }
+
+    .fx-heart {
+      position: absolute;
+      width: 42px;
+      height: 42px;
+      image-rendering: pixelated;
+      opacity: 0;
+      transform: translate3d(0,0,0) scale(1);
+      will-change: transform, opacity;
+      animation: heartBurst 2200ms cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+    }
+
+    @keyframes heartBurst {
+      0%   { opacity: 0; transform: translate3d(0,0,0) scale(0.7); }
+      10%  { opacity: 1; }
+      100% { opacity: 0; transform: translate3d(var(--hx, 0px), var(--hy, -520px), 0) scale(1.15); }
+    }
+
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      opacity: 0;
+      image-rendering: pixelated;
+      transform: translate3d(0,0,0) rotate(0deg);
+      will-change: transform, opacity;
+      animation: confettiBurst var(--cdur, 3600ms) cubic-bezier(0.15, 0.9, 0.2, 1) forwards;
+    }
+
+    @keyframes confettiBurst {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 0, 0) rotate(0deg);
+      }
+      /* fast initial burst */
+      12% {
+        opacity: 1;
+        transform: translate3d(var(--cx1, 0px), var(--cy1, 0px), 0) rotate(calc(var(--crot, 360deg) * 0.35));
+      }
+      /* slow down into final resting zone */
+      55% {
+        opacity: 1;
+        transform: translate3d(var(--cx2, 0px), var(--cy2, 0px), 0) rotate(calc(var(--crot, 360deg) * 0.85));
+      }
+      /* linger */
+      85% {
+        opacity: 1;
+        transform: translate3d(var(--cx2, 0px), var(--cy2, 0px), 0) rotate(var(--crot, 360deg));
+      }
+      /* fade out while staying mostly in place */
+      100% {
+        opacity: 0;
+        transform: translate3d(var(--cx2, 0px), var(--cy2, 0px), 0) rotate(var(--crot, 360deg));
+      }
+    }
+
+    /* --- Curtain overlay (Round 7) --- */
+    .curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 50; /* sits above everything except the round message */
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    /* Simple two-panel curtain */
+    .curtain-panel {
+      position: absolute;
+      top: 0;
+      width: 50%;
+      height: 100%;
+      background:
+        repeating-linear-gradient(
+          to right,
+          #8f0f1f 0px,
+          #b0122a 12px,
+          #6e0b16 24px
+        );
+      box-shadow:
+        inset -10px 0 20px rgba(0,0,0,0.25),
+        inset 10px 0 20px rgba(255,255,255,0.12);
+      image-rendering: pixelated;
+      will-change: transform;
+    }
+
+    .curtain-panel.left {
+      left: 0;
+      transform: translateX(0);
+      border-right: 4px solid #7a1630;
+    }
+
+    .curtain-panel.right {
+      right: 0;
+      transform: translateX(0);
+      border-left: 4px solid #7a1630;
+    }
+
+    /* Open animation (simple slide out) */
+    .curtain.open .curtain-panel.left {
+      animation: curtainLeftOpen 900ms cubic-bezier(0.2, 0.95, 0.25, 1) forwards;
+    }
+
+    .curtain.open .curtain-panel.right {
+      animation: curtainRightOpen 900ms cubic-bezier(0.2, 0.95, 0.25, 1) forwards;
+    }
+
+    @keyframes curtainLeftOpen {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-105%); }
+    }
+
+    @keyframes curtainRightOpen {
+      from { transform: translateX(0); }
+      to   { transform: translateX(105%); }
+    }
+
+    .curtain.hidden {
+      display: none;
+    }
+
+    @media (max-width: 980px) {
+      .final-cards {
+        grid-template-columns: 1fr;
+        max-width: 520px;
+        bottom: 58px;
+        gap: 12px;
+      }
+      .final-card { height: 220px; }
+    }
+
+      /* Thumbs-down burst (wrong pick) */
+    .thumb-fx {
+      position: absolute;
+      width: 52px;
+      height: 52px;
+      image-rendering: pixelated;
+      opacity: 0;
+      will-change: transform, opacity;
+      animation: thumbBurst 4500ms cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+      filter: drop-shadow(0 6px 0 rgba(0,0,0,0.18)) drop-shadow(0 0 18px rgba(255,255,255,0.18));
+      pointer-events: none;
+    }
+
+    @keyframes thumbBurst {
+    0%   { opacity: 0; transform: translate3d(0,0,0) scale(0.85) rotate(0deg); }
+    12%  { opacity: 1; }
+    75%  { opacity: 1; }
+    100% { opacity: 0; transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) scale(1.1) rotate(var(--trot, 360deg)); }
+  }
+    
+  </style>
+</head>
+
+<body>
+
+  <audio id="bgm" preload="auto" loop>
+    <source src="Datingstartsoundtrack.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxCorrect" preload="auto">
+    <source src="buzzer-correct.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxWrong" preload="auto">
+    <source src="error-mistake.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxConfetti" preload="auto">
+    <source src="confetti-burst2.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxKeyboard" preload="auto">
+    <source src="keyboard.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxCrowdDisappointment" preload="auto">
+    <source src="crowd-disappointment.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="sfxFailTrumpet" preload="auto">
+    <source src="fail-trumpet.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Logo at top-left of background -->
+  <img src="logo4.png" class="corner-logo" alt="Love or Lure Logo">
+
+  <!-- Curtain overlay (opens from center) -->
+  <div class="curtain" id="curtain" aria-hidden="true">
+    <div class="curtain-panel left"></div>
+    <div class="curtain-panel right"></div>
+  </div>
+
+  <div class="round-message" role="note" aria-label="Round 7 instructions">
+    <p id="roundMessageText">
+      Round 7: We have reached the grand finale! You now know their voices, their lies, their… interesting hobbies. Time to choose your true human date!
+    </p>
+  </div>
+
+  <!-- Main game area -->
+  <div class="game-wrapper">
+
+    <div class="dim-overlay" id="dimOverlay" aria-hidden="true"></div>
+
+    <!-- Final reveal cards (pop up + flip) -->
+    <div class="final-cards" aria-label="Final reveal contestants">
+      <div class="final-card" id="finalCard1">
+        <div class="final-card-inner">
+          <div class="final-face back">
+            <div class="final-back-content">
+              <div class="label">CHADLEY</div>
+              <div class="sub">Final Reveal</div>
+            </div>
+          </div>
+          <div class="final-face front">
+            <img class="final-portrait" src="chadindes.png" alt="Chadley">
+            <img class="overlay-icon cross" src="pixelatedcross.png" alt="">
+          </div>
+        </div>
+      </div>
+
+      <div class="final-card" id="finalCard2">
+        <div class="final-card-inner">
+          <div class="final-face back">
+            <div class="final-back-content">
+              <div class="label">BELLA</div>
+              <div class="sub">Final Reveal</div>
+            </div>
+          </div>
+          <div class="final-face front">
+            <img class="final-portrait" src="belleindes.png" alt="Bella">
+            <img class="overlay-icon cross" src="pixelatedcross.png" alt="">
+          </div>
+        </div>
+      </div>
+
+      <div class="final-card" id="finalCard3">
+        <div class="final-card-inner">
+          <div class="final-face back">
+            <div class="final-back-content">
+              <div class="label">ALEX</div>
+              <div class="sub">Final Reveal</div>
+            </div>
+          </div>
+          <div class="final-face front">
+            <img class="final-portrait" src="alexindes.png" alt="Alex">
+            <img class="overlay-icon cross" src="pixelatedcross.png" alt="">
+          </div>
+        </div>
+      </div>
+    </div>
+
+        <img src="nervoushost.png" class="host-image" id="hostImage" alt="Nervous Host">
+
+    <!-- Host speech (appears after the final reveal) -->
+    <div class="host-speech hidden" id="hostSpeech" aria-label="Host speech">
+      <p id="hostSpeechText">*Chattering teeth* Oooh even i'm nervous</p>
+      <span class="speech-tail" aria-hidden="true"></span>
+    </div>
+  </div>
+
+  <script>
+    // --- Background music (BGM) controller ---
+  const BGM_TIME_KEY = 'lol_bgm_time';
+  const BGM_PLAY_KEY = 'lol_bgm_playing';
+
+  const bgm = document.getElementById('bgm');
+  let bgmSaveTimer = null;
+
+  bgm.volume = 0.15;
+
+  // --- SFX ---
+  const sfxCorrect = document.getElementById('sfxCorrect');
+  const sfxWrong = document.getElementById('sfxWrong');
+  const sfxConfetti = document.getElementById('sfxConfetti');
+  const sfxKeyboard = document.getElementById('sfxKeyboard');
+  const sfxCrowdDisappointment = document.getElementById('sfxCrowdDisappointment');
+  const sfxFailTrumpet = document.getElementById('sfxFailTrumpet');
+
+  if (sfxCorrect) sfxCorrect.volume = 0.7;
+  if (sfxWrong) sfxWrong.volume = 0.7;
+  if (sfxConfetti) sfxConfetti.volume = 0.7;
+  if (sfxKeyboard) sfxKeyboard.volume = 0.35;
+  if (sfxFailTrumpet) sfxFailTrumpet.volume = 0.8;
+  if (sfxCrowdDisappointment) sfxCrowdDisappointment.volume = 0.75;
+
+  // Encourage early fetch/decode
+  if (sfxCorrect) sfxCorrect.load();
+  if (sfxWrong) sfxWrong.load();
+  if (sfxConfetti) sfxConfetti.load();
+  if (sfxKeyboard) sfxKeyboard.load();
+  if (sfxFailTrumpet) sfxFailTrumpet.load();
+  if (sfxCrowdDisappointment) sfxCrowdDisappointment.load();
+
+  function playSfx(el) {
+    if (!el) return;
+    try {
+      const clone = el.cloneNode(true);
+      clone.volume = el.volume;
+      try { clone.currentTime = 0; } catch (e) {}
+      const p = clone.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+      clone.addEventListener('ended', () => {
+        try { clone.remove(); } catch (e) {}
+      });
+    } catch (e) {}
+  }
+
+  function startKeyboardSfx() {
+    if (!sfxKeyboard) return;
+    try {
+      sfxKeyboard.pause();
+      sfxKeyboard.currentTime = 0;
+      const p = sfxKeyboard.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (e) {}
+  }
+
+  function stopKeyboardSfx() {
+    if (!sfxKeyboard) return;
+    try {
+      sfxKeyboard.pause();
+      sfxKeyboard.currentTime = 0;
+    } catch (e) {}
+  }
+
+  function saveBgmTime() {
+    if (!bgm) return;
+    try { localStorage.setItem(BGM_TIME_KEY, String(bgm.currentTime || 0)); } catch (e) {}
+  }
+
+  function stopBgmSaving() {
+    if (bgmSaveTimer) {
+      clearInterval(bgmSaveTimer);
+      bgmSaveTimer = null;
+    }
+  }
+
+  function startBgmSaving() {
+    stopBgmSaving();
+    bgmSaveTimer = setInterval(saveBgmTime, 500);
+  }
+
+  function initBgm() {
+    if (!bgm) return;
+
+    // Restore previous timestamp (if any)
+    const savedTime = parseFloat(localStorage.getItem(BGM_TIME_KEY) || '0');
+    if (!Number.isNaN(savedTime) && savedTime > 0) {
+      // Guard: set only after metadata is ready
+      bgm.addEventListener('loadedmetadata', () => {
+        try { bgm.currentTime = Math.min(savedTime, bgm.duration || savedTime); } catch (e) {}
+      }, { once: true });
+    }
+
+    // If music was previously started, try to resume (may still be blocked until a user gesture)
+    const shouldPlay = localStorage.getItem(BGM_PLAY_KEY) === '1';
+    if (shouldPlay) {
+      bgm.play().then(() => startBgmSaving()).catch(() => {});
+    }
+
+    // Persist on navigation
+    window.addEventListener('beforeunload', () => {
+      saveBgmTime();
+      try { localStorage.setItem(BGM_PLAY_KEY, bgm && !bgm.paused ? '1' : '0'); } catch (e) {}
+      stopBgmSaving();
+    });
+  }
+
+  initBgm();
+
+    let endRedirectTimer = null;
+
+    function scheduleEndRedirect(delayMs = 5000) {
+      if (endRedirectTimer) {
+        clearTimeout(endRedirectTimer);
+        endRedirectTimer = null;
+      }
+
+      endRedirectTimer = setTimeout(() => {
+        window.location.href = 'endloveorlure.html';
+      }, delayMs);
+    }
+
+    function showDimOverlay() {
+      const ov = document.getElementById('dimOverlay');
+      if (!ov) return;
+      ov.classList.add('visible');
+
+      // Ensure the round message sits BELOW the dim overlay
+      const rm = document.querySelector('.round-message');
+      if (rm) rm.classList.add('below-overlay');
+    }
+
+    function hideDimOverlay() {
+      const ov = document.getElementById('dimOverlay');
+      if (!ov) return;
+      ov.classList.remove('visible');
+
+      // Restore the round message layering for the rest of the round
+      const rm = document.querySelector('.round-message');
+      if (rm) rm.classList.remove('below-overlay');
+    }
+
+    function showHostNervousReaction() {
+      const hostImg = document.getElementById('hostImage');
+      const speech = document.getElementById('hostSpeech');
+      const speechText = document.getElementById('hostSpeechText');
+
+      if (hostImg) hostImg.src = 'nervoushost.png';
+      if (speechText) speechText.textContent = "*Chattering teeth* Oooh even i'm nervous";
+      if (speech) speech.classList.remove('hidden');
+      if (speech) {
+        speech.classList.add('visible', 'pop-in');
+      }
+      if (speech) setTimeout(() => speech.classList.remove('pop-in'), 300);
+      hideDimOverlay();
+    }
+    function showHostCelebrationReaction() {
+      const hostImg = document.getElementById('hostImage');
+      const speech = document.getElementById('hostSpeech');
+      const speechText = document.getElementById('hostSpeechText');
+
+      if (hostImg) hostImg.src = 'celebratoryhost.png';
+      if (speechText) speechText.textContent = "OH YES! YOU'RE OFFICIALLY A AI SCAM SLEUTH. A MASTER OF DETECTION. I hope you enjoy your wonderfully human date! I wish you all the best!";
+      playSfx(sfxCorrect);
+      hideDimOverlay();
+      if (speech) speech.classList.remove('hidden');
+      if (speech) {
+        speech.classList.add('visible', 'pop-in');
+      }
+      if (speech) setTimeout(() => speech.classList.remove('pop-in'), 300);
+      // After showing the celebration message, go to end screen
+      scheduleEndRedirect(5000);
+    }
+
+    function showHostWrongPickReaction() {
+      const hostImg = document.getElementById('hostImage');
+      const speech = document.getElementById('hostSpeech');
+      const speechText = document.getElementById('hostSpeechText');
+
+      if (hostImg) hostImg.src = 'facepalmhost.png';
+      if (speechText) speechText.textContent = "Uh-oh. AI date unlocked. Ouch. That pick felt a little too perfect. Bella and Alex had rushed intimacy, scripted charm and were oddly persuasive.";
+      // Wrong pick SFX stack: wrong + fail trumpet first, then crowd disappointment
+      playSfx(sfxWrong);
+      playSfx(sfxFailTrumpet);
+      setTimeout(() => {
+        playSfx(sfxCrowdDisappointment);
+      }, 250);
+      spawnThumbsDownBurst();
+      // Dim the game to focus attention on the final host speech
+      setTimeout(() => {
+        showDimOverlay();
+      }, 450);
+      if (speech) {
+        speech.classList.remove('hidden');
+        speech.classList.add('visible', 'pop-in');
+      }
+      if (speech) setTimeout(() => speech.classList.remove('pop-in'), 300);
+
+      // After showing the wrong-pick message, go to end screen
+      scheduleEndRedirect(9000);
+    }
+
+    function rand(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function spawnThumbsDownBurst() {
+  // Use the same overlay layer as hearts
+  const layer = document.getElementById('fxLayer');
+  if (!layer) return;
+
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+
+  // Emit from left and right edges
+  const perSide = 14;
+  const yMin = h * 0.18;
+  const yMax = h * 0.82;
+
+  function emitFromSide(side) {
+    const fromLeft = side === 'left';
+    const startX = fromLeft ? -30 : (w + 30);
+
+    for (let i = 0; i < perSide; i++) {
+      const img = document.createElement('img');
+      img.src = 'thumbs-down.png';
+      img.alt = '';
+      img.className = 'thumb-fx';
+
+      const startY = rand(yMin, yMax);
+      img.style.left = `${startX}px`;
+      img.style.top = `${startY}px`;
+
+      // Push inward + slight vertical drift
+      const tx = fromLeft ? rand(180, 460) : -rand(180, 460);
+      const ty = rand(-180, 180);
+      img.style.setProperty('--tx', `${tx}px`);
+      img.style.setProperty('--ty', `${ty}px`);
+      img.style.setProperty('--trot', `${rand(-720, 720)}deg`);
+
+      // Stagger a little
+      img.style.animationDelay = `${rand(0, 220)}ms`;
+
+      // Size variation
+      const s = rand(42, 62);
+      img.style.width = `${s}px`;
+      img.style.height = `${s}px`;
+
+      layer.appendChild(img);
+      img.addEventListener('animationend', () => img.remove(), { once: true });
+    }
+  }
+
+  emitFromSide('left');
+  emitFromSide('right');
+}
+
+    function spawnHeartBursts() {
+      const layer = document.getElementById('fxLayer');
+      if (!layer) return;
+
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+
+      // Emit hearts from multiple points along the bottom edge
+      const emitters = 10;
+      const perEmitter = 8;
+      const baseY = h - 54;
+
+      for (let e = 0; e < emitters; e++) {
+        const ex = (w * (e + 0.5)) / emitters;
+
+        for (let i = 0; i < perEmitter; i++) {
+          const img = document.createElement('img');
+          img.src = 'pixelheart.png';
+          img.alt = '';
+          img.className = 'fx-heart';
+
+          const startX = ex + rand(-28, 28);
+          const startY = baseY + rand(-10, 10);
+          img.style.left = `${startX}px`;
+          img.style.top = `${startY}px`;
+
+          // Upward fountain arc with sideways drift
+          const hx = rand(-220, 220);
+          const hy = -rand(320, 620);
+
+          img.style.setProperty('--hx', `${hx}px`);
+          img.style.setProperty('--hy', `${hy}px`);
+
+          img.style.animationDelay = `${rand(0, 380)}ms`;
+          img.style.width = `${rand(34, 54)}px`;
+          img.style.height = img.style.width;
+
+          layer.appendChild(img);
+          img.addEventListener('animationend', () => img.remove(), { once: true });
+        }
+      }
+    }
+
+    function spawnConfetti() {
+      const layer = document.getElementById('confettiLayer');
+      if (!layer) return;
+      // Confetti burst SFX
+      playSfx(sfxConfetti);
+
+      const count = 140;
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti';
+
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+
+        // Emit from multiple burst points around the screen (corners + edges)
+        const points = [
+          // corners
+          { x: 0, y: 0 },
+          { x: w, y: 0 },
+          { x: 0, y: h },
+          { x: w, y: h },
+
+          // top edge (3)
+          { x: w * 0.25, y: 0 },
+          { x: w * 0.50, y: 0 },
+          { x: w * 0.75, y: 0 },
+
+          // bottom edge (3)
+          { x: w * 0.25, y: h },
+          { x: w * 0.50, y: h },
+          { x: w * 0.75, y: h },
+
+          // left edge (2)
+          { x: 0, y: h * 0.33 },
+          { x: 0, y: h * 0.66 },
+
+          // right edge (2)
+          { x: w, y: h * 0.33 },
+          { x: w, y: h * 0.66 }
+        ];
+
+        const p = points[Math.floor(rand(0, points.length))];
+        const startX = p.x + rand(-18, 18);
+        const startY = p.y + rand(-18, 18);
+
+        piece.style.left = `${startX}px`;
+        piece.style.top = `${startY}px`;
+
+        // Pixel palette colors
+        const colors = ['#ff88c2', '#ffe0f0', '#9f2745', '#7a1630', '#28c76f', '#b8ffd8'];
+        piece.style.background = colors[Math.floor(rand(0, colors.length))];
+
+        // Choose a burst direction that generally shoots away from the nearest edge
+        // (but keep randomness so it feels organic)
+        let baseAngle;
+        const nearLeft = startX < w * 0.15;
+        const nearRight = startX > w * 0.85;
+        const nearTop = startY < h * 0.15;
+        const nearBottom = startY > h * 0.85;
+
+        if (nearTop) baseAngle = rand(Math.PI * 0.15, Math.PI * 0.85);          // down-ish
+        else if (nearBottom) baseAngle = rand(-Math.PI * 0.85, -Math.PI * 0.15); // up-ish
+        else if (nearLeft) baseAngle = rand(-Math.PI * 0.15, Math.PI * 0.15);    // right-ish
+        else if (nearRight) baseAngle = rand(Math.PI * 0.85, Math.PI * 1.15);    // left-ish
+        else baseAngle = rand(-Math.PI, Math.PI);
+
+        // Fast burst leg
+        const burst = rand(520, 980);
+        const cx1 = Math.cos(baseAngle) * burst + rand(-260, 260);
+        const cy1 = Math.sin(baseAngle) * burst + rand(-260, 260);
+
+        // Slow drift/rest leg: a little additional movement + a slight downward bias
+        // so pieces feel like they "settle" around the screen rather than clustering.
+        const driftX = rand(-120, 120);
+        const driftY = rand(60, 220);
+        const cx2 = cx1 + driftX;
+        const cy2 = cy1 + driftY;
+
+        piece.style.setProperty('--cx1', `${cx1}px`);
+        piece.style.setProperty('--cy1', `${cy1}px`);
+        piece.style.setProperty('--cx2', `${cx2}px`);
+        piece.style.setProperty('--cy2', `${cy2}px`);
+
+        piece.style.setProperty('--crot', `${rand(-1080, 1080)}deg`);
+        piece.style.setProperty('--cdur', `${Math.floor(rand(3200, 4600))}ms`);
+
+        // Slight size variation
+        const s = rand(6, 12);
+        piece.style.width = `${s}px`;
+        piece.style.height = `${s}px`;
+
+        piece.style.animationDelay = `${rand(0, 260)}ms`;
+
+        layer.appendChild(piece);
+
+        piece.addEventListener('animationend', () => {
+          piece.remove();
+        }, { once: true });
+      }
+    }
+
+    function setupFinalCardSelection() {
+      const cards = [
+        document.getElementById('finalCard1'),
+        document.getElementById('finalCard2'),
+        document.getElementById('finalCard3')
+      ].filter(Boolean);
+
+      const correctCard = document.getElementById('finalCard1');
+      if (!cards.length || !correctCard) return;
+
+      let hasPicked = false;
+      const hostSpeech = document.getElementById('hostSpeech');
+
+      cards.forEach((card) => {
+        card.addEventListener('click', () => {
+          if (hasPicked) return;
+          const cardsWrap = document.querySelector('.final-cards');
+          if (cardsWrap && !cardsWrap.classList.contains('selectable')) return;
+
+          // Wrong pick (Bella / Alex): show red overlay + cross, then lock ALL cards (only one pick allowed)
+          if (card !== correctCard) {
+            hasPicked = true;
+            card.classList.add('selected', 'wrong');
+
+            // Host reacts to wrong pick
+            showHostWrongPickReaction();
+
+            cards.forEach((c) => c.classList.add('locked'));
+            return;
+          }
+
+          // Correct pick (Chad): run the winner sequence
+          hasPicked = true;
+
+          // Dim and grey out the other two
+          correctCard.classList.add('selected');
+          cards.forEach((c) => {
+            if (c !== correctCard) c.classList.add('loser');
+            c.classList.add('locked');
+          });
+
+          // Compute translation needed to move the winner to the center of the game wrapper
+          const wrapper = document.querySelector('.game-wrapper');
+          const winnerRect = correctCard.getBoundingClientRect();
+          const targetRect = (wrapper || document.body).getBoundingClientRect();
+
+          const winnerCenterX = winnerRect.left + winnerRect.width / 2;
+          const winnerCenterY = winnerRect.top + winnerRect.height / 2;
+
+          const targetCenterX = targetRect.left + targetRect.width / 2;
+          const targetCenterY = targetRect.top + targetRect.height / 2;
+
+          const dx = (targetCenterX - winnerCenterX);
+          const dy = (targetCenterY - winnerCenterY);
+
+          correctCard.style.setProperty('--win-dx', `${dx}px`);
+          correctCard.style.setProperty('--win-dy', `${dy}px`);
+
+          // Also move the other two behind the winner (same center, slight offsets)
+          const loserOffsets = [
+            { x: -18, y: 14 },
+            { x:  18, y: 22 }
+          ];
+
+          let loserIdx = 0;
+          cards.forEach((c) => {
+            if (c === correctCard) return;
+
+            const r = c.getBoundingClientRect();
+            const cx = r.left + r.width / 2;
+            const cy = r.top + r.height / 2;
+
+            const baseDx = (targetCenterX - cx);
+            const baseDy = (targetCenterY - cy);
+
+            const off = loserOffsets[loserIdx] || { x: 0, y: 0 };
+            loserIdx += 1;
+
+            c.style.setProperty('--lose-dx', `${baseDx + off.x}px`);
+            c.style.setProperty('--lose-dy', `${baseDy + off.y}px`);
+          });
+
+          // Start the winner animation
+          correctCard.classList.add('winner', 'success');
+          spawnConfetti();
+          spawnHeartBursts();
+          // Host celebrates on correct answer
+          showHostCelebrationReaction();
+
+          // Allow layout to apply vars first, then move/scale into focus
+          requestAnimationFrame(() => {
+            correctCard.classList.add('focus');
+            // After the winner begins moving, pull the others behind him
+            cards.forEach((c) => {
+              if (c !== correctCard) c.classList.add('stack');
+            });
+          });
+        });
+      });
+    }
+
+    function openCurtainsThenReveal() {
+      const curtain = document.getElementById('curtain');
+      if (!curtain) {
+        startFinalRevealAnimation();
+        return;
+      }
+
+      curtain.classList.add('open');
+
+      // Hide after animation completes, then reveal cards
+      setTimeout(() => {
+        curtain.classList.add('hidden');
+        showHostNervousReaction();
+        startFinalRevealAnimation();
+      }, 920);
+    }
+
+    function startFinalRevealAnimation() {
+      const c1 = document.getElementById('finalCard1');
+      const c2 = document.getElementById('finalCard2');
+      const c3 = document.getElementById('finalCard3');
+
+      if (!c1 || !c2 || !c3) return;
+
+      // Pop up (stagger)
+      c1.classList.add('pop');
+      c2.classList.add('pop', 'delay-2');
+      c3.classList.add('pop', 'delay-3');
+
+      // Flip shortly after each card lands
+      setTimeout(() => c1.classList.add('flip'), 620);
+      setTimeout(() => c2.classList.add('flip'), 760);
+      setTimeout(() => c3.classList.add('flip'), 900);
+      // Enable selection after pop+flip are done
+      const cardsWrap = document.querySelector('.final-cards');
+      if (cardsWrap) {
+        setTimeout(() => cardsWrap.classList.add('selectable'), 1050);
+      }
+      // Host nervous reaction now appears after curtains open, not here.
+    }
+
+    // Typewriter animation for Round 7 message (same style as previous rounds)
+    const msgEl = document.getElementById('roundMessageText');
+
+    if (msgEl) {
+      const fullText = msgEl.textContent.replace(/\s+/g, ' ').trim();
+      msgEl.textContent = '';
+      msgEl.classList.add('typewriter-caret');
+      startKeyboardSfx();
+
+      let idx = 0;
+      const speed = 28;
+
+      (function typeNext() {
+        if (idx < fullText.length) {
+          msgEl.textContent += fullText.charAt(idx);
+          idx += 1;
+          setTimeout(typeNext, speed);
+        } else {
+          // typing finished: stop keyboard SFX immediately
+          stopKeyboardSfx();
+
+          // keep caret for a short beat, then remove and start reveal
+          setTimeout(() => {
+            msgEl.classList.remove('typewriter-caret');
+            openCurtainsThenReveal();
+          }, 600);
+        }
+      })();
+    }
+
+    setupFinalCardSelection();
+  </script>
+
+  <!-- Effects overlays (confetti + hearts) -->
+  <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+</body>
+</html>
